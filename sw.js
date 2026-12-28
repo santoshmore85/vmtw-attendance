@@ -1,5 +1,5 @@
-const CACHE_NAME = 'vmtw-att-pwa-v13';
-const APP_SHELL = ['./faculty.html', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'vmtw-att-pwa-v13.1';
+const APP_SHELL = ['./faculty.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(APP_SHELL)).then(() => self.skipWaiting()));
