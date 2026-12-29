@@ -11,15 +11,18 @@
   <title>VMTW Attendance</title>
   <style>
     :root {
-      --bg-grad: linear-gradient(135deg, #eef2ff 0%, #f0f9ff 52%, #fdf2f8 100%);
-      --card-bg: rgba(255, 255, 255, 0.88);
-      --card-border: rgba(255, 255, 255, 0.85);
+      --bg-grad: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 52%, #e2e8f0 100%);
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --card-border: rgba(148, 163, 184, 0.38);
       --text: #0f172a;
-      --muted: #64748b;
-      --input-bg: rgba(255, 255, 255, 0.96);
-      --border: #cbd5e1;
+      --muted: #475569;
+      --input-bg: #f1f5f9;
+      --border: #b6c2d2;
       --primary: #4f46e5;
-      --green: #16a34a;
+      --accent-text: #4338ca;
+      --pill-bg: rgba(79, 70, 229, 0.14);
+      --pill-border: rgba(79, 70, 229, 0.34);
+      --green: #15803d;
       --green-bg: #dcfce7;
       --red: #dc2626;
       --red-bg: #fee2e2;
@@ -27,25 +30,35 @@
       --amber-bg: #fef3c7;
       --blue: #2563eb;
       --blue-bg: #dbeafe;
-      --nav-bg: rgba(255, 255, 255, 0.94);
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+      --nav-bg: rgba(255, 255, 255, 0.96);
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.10);
     }
     @media (prefers-color-scheme: dark) {
       :root {
         --bg-grad: linear-gradient(135deg, #0b1120 0%, #1e1b4b 55%, #0f172a 100%);
-        --card-bg: rgba(30, 41, 59, 0.84);
-        --card-border: rgba(148, 163, 184, 0.22);
+        --card-bg: rgba(26, 36, 56, 0.90);
+        --card-border: rgba(148, 163, 184, 0.28);
         --text: #f8fafc;
-        --muted: #94a3b8;
-        --input-bg: rgba(15, 23, 42, 0.9);
-        --border: #334155;
-        --green-bg: rgba(22, 163, 74, 0.22);
+        --muted: #cbd5e1;
+        --input-bg: rgba(15, 23, 42, 0.92);
+        --border: #475569;
+        --accent-text: #c7d2fe;
+        --pill-bg: rgba(129, 140, 248, 0.24);
+        --pill-border: rgba(129, 140, 248, 0.48);
+        --green: #4ade80;
+        --green-bg: rgba(22, 163, 74, 0.24);
+        --red: #f87171;
         --red-bg: rgba(220, 38, 38, 0.28);
+        --amber: #fbbf24;
         --amber-bg: rgba(217, 119, 6, 0.25);
+        --blue: #60a5fa;
         --blue-bg: rgba(37, 99, 235, 0.28);
-        --nav-bg: rgba(15, 23, 42, 0.94);
-        --shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+        --nav-bg: rgba(15, 23, 42, 0.96);
+        --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
       }
+      input, select, textarea { color-scheme: dark; }
+      .bnav-item.active { background: rgba(129, 140, 248, 0.20); color: #a5b4fc; }
+      .link-roll { color: #a5b4fc; }
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -101,15 +114,17 @@
     .next-class-card {
       width: 100%; text-align: left; padding: 10px 12px; border-radius: 13px;
       border: 1.5px solid rgba(99, 102, 241, 0.55);
-      background: linear-gradient(135deg, rgba(79, 70, 229, 0.13), rgba(99, 102, 241, 0.06));
+      border-left: 4px solid var(--primary);
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.16), rgba(99, 102, 241, 0.08));
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.12);
       color: var(--text); cursor: pointer; display: flex; flex-direction: column; gap: 6px;
     }
     .ncc-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .ncc-title { font-weight: 800; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ncc-pills { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
     .ncc-pill {
-      font-size: 0.66rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
-      background: rgba(79, 70, 229, 0.16); color: var(--primary); border: 1px solid rgba(79, 70, 229, 0.28);
+      font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: var(--pill-bg); color: var(--accent-text); border: 1px solid var(--pill-border);
     }
     .ncc-now { background: var(--green); color: #fff; border-color: var(--green); font-size: 0.62rem; padding: 2px 7px; border-radius: 999px; font-weight: 800; flex-shrink: 0; }
     .ncc-bot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.72rem; color: var(--muted); font-weight: 600; }
@@ -530,7 +545,7 @@
         <img id="hdr-logo" class="header-logo hidden" alt="Logo">
         <div style="min-width:0;">
           <div class="brand-title">Attendance Portal</div>
-          <div class="brand-sub" id="hdr-sub">VMTW • ECE v3.6.2 (v13.0 PWA)</div>
+          <div class="brand-sub" id="hdr-sub">VMTW • ECE v3.6.2 (v13.0.1 PWA)</div>
         </div>
       </div>
       <div class="header-actions">
@@ -1078,7 +1093,7 @@ function saveGasApiUrl() {
   localStorage.setItem(GAS_URL_KEY, u);
   document.getElementById('pin-err').textContent = '';
   const det = document.getElementById('api-url-details');
-  if (det) det.open = false;
+  if (det) { det.open = false; det.classList.add('hidden'); }
   showToast('Server URL saved on this device!', 'success');
   google.script.run.withSuccessHandler(b => {
     if (b && b.logo) { const pl = document.getElementById('pin-logo'); pl.src = b.logo; pl.classList.remove('hidden'); }
@@ -1093,7 +1108,7 @@ function saveGasApiUrl() {
       const url = getGasApiUrl();
       if (!url) {
         const det = document.getElementById('api-url-details');
-        if (det) det.open = true;
+        if (det) { det.classList.remove('hidden'); det.open = true; }
         if (onErr) onErr(new Error('Set your Apps Script Server URL below first.'));
         return;
       }
@@ -1134,9 +1149,14 @@ window.addEventListener('DOMContentLoaded', () => {
   const inp = document.getElementById('inp-gas-url');
   const saved = getGasApiUrl();
   if (inp) inp.value = saved;
-  if (!saved) {
-    const det = document.getElementById('api-url-details');
-    if (det) det.open = true;
+  const det = document.getElementById('api-url-details');
+  if (det) {
+    if (saved) {
+      det.classList.add('hidden');
+    } else {
+      det.classList.remove('hidden');
+      det.open = true;
+    }
   }
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
