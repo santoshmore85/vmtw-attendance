@@ -619,7 +619,7 @@
         <img id="hdr-logo" class="header-logo hidden" alt="Logo">
         <div style="min-width:0;">
           <div class="brand-title">Attendance</div>
-          <div class="brand-sub" id="hdr-sub">VMTW ECE • v13.1.2</div>
+          <div class="brand-sub" id="hdr-sub">VMTW ECE • v13.1.3</div>
         </div>
       </div>
       <div class="header-actions">
@@ -922,106 +922,106 @@
       <details class="settings-acc" open>
         <summary><span class="acc-title">Bulk On-Duty (OD)</span></summary>
         <div class="settings-acc-body">
-        <div style="margin-bottom:8px;"><label>Subject Scope</label><select id="od-class"></select></div>
-        <div class="grid-2">
-          <div><label>Date</label><div class="date-wrap"><input type="date" id="od-date" onchange="syncDateDisplay('od-date')" onclick="openDatePicker(this)"><span class="date-disp" id="disp-od-date"></span></div></div>
-          <div><label>Period(s)</label><input type="text" id="od-period" placeholder="P1-P6 or P3"></div>
-      </details>
+          <div style="margin-bottom:8px;"><label>Subject Scope</label><select id="od-class"></select></div>
+          <div class="grid-2">
+            <div><label>Date</label><div class="date-wrap"><input type="date" id="od-date" onchange="syncDateDisplay('od-date')" onclick="openDatePicker(this)"><span class="date-disp" id="disp-od-date"></span></div></div>
+            <div><label>Period(s)</label><input type="text" id="od-period" placeholder="P1-P6 or P3"></div>
+          </div>
+          <div style="margin-bottom:8px;"><label>Roll Numbers</label><textarea id="od-rolls" rows="2" placeholder="25UP1A0401, 25UP1A0405"></textarea></div>
+          <div style="margin-bottom:8px;"><label>Reason</label><input type="text" id="od-reason" placeholder="NSS / Hackathon / Sports"></div>
+          <button class="btn btn-primary" onclick="submitBulkOd()">Preview &amp; Apply Bulk OD</button>
         </div>
-        <div style="margin-bottom:8px;"><label>Roll Numbers</label><textarea id="od-rolls" rows="2" placeholder="25UP1A0401, 25UP1A0405"></textarea></div>
-        <div style="margin-bottom:8px;"><label>Reason</label><input type="text" id="od-reason" placeholder="NSS / Hackathon / Sports"></div>
-        <button class="btn btn-primary" onclick="submitBulkOd()">Preview &amp; Apply Bulk OD</button>
-      </div>
+      </details>
 
       <details class="settings-acc" id="acc-my-timetable">
         <summary><span class="acc-title">My Timetable</span></summary>
         <div class="settings-acc-body">
-        <div id="tt-viewer" style="margin-bottom:10px;"></div>
-        <div style="margin-bottom:8px;">
-          <label>Upload Timetable CSV</label>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <input type="file" id="tt-csv-file" accept=".csv">
-            <button class="btn btn-outline btn-sm" style="flex-shrink:0;" onclick="handleTimetableCsv()">Import CSV</button>
+          <div id="tt-viewer" style="margin-bottom:10px;"></div>
+          <div style="margin-bottom:8px;">
+            <label>Upload Timetable CSV</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="file" id="tt-csv-file" accept=".csv">
+              <button class="btn btn-outline btn-sm" style="flex-shrink:0;" onclick="handleTimetableCsv()">Import CSV</button>
+            </div>
           </div>
+          <div>
+            <label>Or Timetable Photo</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="file" id="tt-img-file" accept="image/*">
+              <button class="btn btn-outline btn-sm" style="flex-shrink:0;" onclick="handleTimetableImg()">Save Photo</button>
+            </div>
+          </div>
+        </div>
       </details>
-        </div>
-        <div>
-          <label>Or Timetable Photo</label>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <input type="file" id="tt-img-file" accept="image/*">
-            <button class="btn btn-outline btn-sm" style="flex-shrink:0;" onclick="handleTimetableImg()">Save Photo</button>
-          </div>
-        </div>
-      </div>
 
       <details class="settings-acc" id="acc-map-subjects">
         <summary><span class="acc-title">Map Subjects</span></summary>
         <div class="settings-acc-body">
           <div style="display:flex; justify-content:flex-end; margin-bottom:8px;"><button class="btn btn-outline btn-sm hidden" id="btn-sub-cancel" onclick="resetSubjectForm()">Cancel Edit</button></div>
-        <input type="hidden" id="sub-id" value="">
-        <div class="grid-2">
-          <div><label>Subject Name</label><input type="text" id="sub-name" placeholder="e.g., NAS (I-II)"></div>
-          <div><label>Type</label><select id="sub-type" onchange="onSubTypeChange()"><option value="Theory">Theory</option><option value="Lab">Lab</option></select></div>
+          <input type="hidden" id="sub-id" value="">
+          <div class="grid-2">
+            <div><label>Subject Name</label><input type="text" id="sub-name" placeholder="e.g., NAS (I-II)"></div>
+            <div><label>Type</label><select id="sub-type" onchange="onSubTypeChange()"><option value="Theory">Theory</option><option value="Lab">Lab</option></select></div>
+          </div>
+          <div class="grid-2">
+            <div><label>Branch</label><select id="sub-branch"></select></div>
+            <div><label>Year-Sem</label><select id="sub-ys"></select></div>
+          </div>
+          <div style="margin-bottom:9px;">
+            <label>Sections (Tap to Select)</label>
+            <div id="sub-secs-chips" class="multi-chip-group"></div>
+          </div>
+          <div id="sub-batches-field" class="hidden" style="margin-bottom:9px;">
+            <label>Batches (Labs Only — Tap to Select)</label>
+            <div id="sub-batches-chips" class="multi-chip-group"></div>
+          </div>
+          <div class="grid-2">
+            <div><label>Default Hours</label><select id="sub-hrs"><option value="1">1 hr</option><option value="2">2 hrs</option><option value="3">3 hrs</option><option value="4">4 hrs</option></select></div>
+            <div style="display:flex; align-items:flex-end;"><button class="btn btn-primary" id="btn-sub-save" onclick="saveSubjectUI()">Save Subject</button></div>
+          </div>
+          <div id="sub-list-wrap" style="margin-top:8px;"></div>
         </div>
-        <div class="grid-2">
-          <div><label>Branch</label><select id="sub-branch"></select></div>
-          <div><label>Year-Sem</label><select id="sub-ys"></select></div>
-        </div>
-        <div style="margin-bottom:9px;">
-          <label>Sections (Tap to Select)</label>
-          <div id="sub-secs-chips" class="multi-chip-group"></div>
-        </div>
-        <div id="sub-batches-field" class="hidden" style="margin-bottom:9px;">
-          <label>Batches (Labs Only — Tap to Select)</label>
-          <div id="sub-batches-chips" class="multi-chip-group"></div>
-        </div>
-        <div class="grid-2">
-          <div><label>Default Hours</label><select id="sub-hrs"><option value="1">1 hr</option><option value="2">2 hrs</option><option value="3">3 hrs</option><option value="4">4 hrs</option></select></div>
-          <div style="display:flex; align-items:flex-end;"><button class="btn btn-primary" id="btn-sub-save" onclick="saveSubjectUI()">Save Subject</button></div>
-        </div>
-        <div id="sub-list-wrap" style="margin-top:8px;"></div>
-      </div>
       </details>
 
       <details class="settings-acc">
         <summary><span class="acc-title">Import / Export Students CSV</span></summary>
         <div class="settings-acc-body">
-        <div class="grid-2">
-          <div><label>Default Branch</label><select id="csv-branch"></select></div>
-          <div><label>Default Year-Sem</label><select id="csv-ys"></select></div>
+          <div class="grid-2">
+            <div><label>Default Branch</label><select id="csv-branch"></select></div>
+            <div><label>Default Year-Sem</label><select id="csv-ys"></select></div>
+          </div>
+          <div class="grid-2">
+            <div><label>Default Section</label><select id="csv-sec"></select></div>
+            <div><label>Default Batch</label><select id="csv-batch"></select></div>
+          </div>
+          <div style="margin-bottom:10px;"><input type="file" id="csv-file" accept=".csv"></div>
+          <div class="grid-2" style="margin-bottom:0;">
+            <button class="btn btn-primary" onclick="handleCsvUpload()">Import CSV</button>
+            <button class="btn btn-outline" id="btn-dl-students-csv" onclick="downloadStudentsCsv()">📥 Download CSV</button>
+          </div>
+        </div>
       </details>
-        </div>
-        <div class="grid-2">
-          <div><label>Default Section</label><select id="csv-sec"></select></div>
-          <div><label>Default Batch</label><select id="csv-batch"></select></div>
-        </div>
-        <div style="margin-bottom:10px;"><input type="file" id="csv-file" accept=".csv"></div>
-        <div class="grid-2" style="margin-bottom:0;">
-          <button class="btn btn-primary" onclick="handleCsvUpload()">Import CSV</button>
-          <button class="btn btn-outline" id="btn-dl-students-csv" onclick="downloadStudentsCsv()">📥 Download CSV</button>
-        </div>
-      </div>
 
       <details class="settings-acc">
         <summary><span class="acc-title">Add / Search Students</span></summary>
         <div class="settings-acc-body">
-        <div class="grid-2">
-          <div><label>Roll No</label><input type="text" id="st-roll" placeholder="25UP1A0401"></div>
-          <div><label>Name</label><input type="text" id="st-name" placeholder="Full Name"></div>
+          <div class="grid-2">
+            <div><label>Roll No</label><input type="text" id="st-roll" placeholder="25UP1A0401"></div>
+            <div><label>Name</label><input type="text" id="st-name" placeholder="Full Name"></div>
+          </div>
+          <div class="grid-2">
+            <div><label>Branch / Year-Sem</label><div style="display:flex; gap:6px;"><select id="st-branch"></select><select id="st-ys"></select></div></div>
+            <div><label>Sec / Batch</label><div style="display:flex; gap:6px;"><select id="st-sec"></select><select id="st-batch"></select></div></div>
+          </div>
+          <div class="grid-2">
+            <div><label>Parent Mobile</label><input type="text" id="st-pmob" placeholder="10-digit"></div>
+            <div><label>Joined Date (LE)</label><div class="date-wrap"><input type="date" id="st-join" onchange="syncDateDisplay('st-join')" onclick="openDatePicker(this)"><span class="date-disp empty" id="disp-st-join">DD/MM/YYYY</span></div></div>
+          </div>
+          <button class="btn btn-outline" style="margin-bottom:10px;" onclick="saveSingleStudent()">Save Student</button>
+          <div style="display:flex; gap:6px;"><input type="text" id="st-search-q" placeholder="Search roll/name to deactivate..."><button class="btn btn-primary btn-sm" onclick="runStudentSearch()">Search</button></div>
+          <div id="st-search-results" style="margin-top:8px;"></div>
+        </div>
       </details>
-        </div>
-        <div class="grid-2">
-          <div><label>Branch / Year-Sem</label><div style="display:flex; gap:6px;"><select id="st-branch"></select><select id="st-ys"></select></div></div>
-          <div><label>Sec / Batch</label><div style="display:flex; gap:6px;"><select id="st-sec"></select><select id="st-batch"></select></div></div>
-        </div>
-        <div class="grid-2">
-          <div><label>Parent Mobile</label><input type="text" id="st-pmob" placeholder="10-digit"></div>
-          <div><label>Joined Date (LE)</label><div class="date-wrap"><input type="date" id="st-join" onchange="syncDateDisplay('st-join')" onclick="openDatePicker(this)"><span class="date-disp empty" id="disp-st-join">DD/MM/YYYY</span></div></div>
-        </div>
-        <button class="btn btn-outline" style="margin-bottom:10px;" onclick="saveSingleStudent()">Save Student</button>
-        <div style="display:flex; gap:6px;"><input type="text" id="st-search-q" placeholder="Search roll/name to deactivate..."><button class="btn btn-primary btn-sm" onclick="runStudentSearch()">Search</button></div>
-        <div id="st-search-results" style="margin-top:8px;"></div>
-      </div>
     </div>
 
     <!-- 8. SETTINGS, GITHUB PAGES, PUBLIC REGISTER SYNC, DISASTER RECOVERY & ARCHIVE -->
