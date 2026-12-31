@@ -11,17 +11,18 @@
   <title>VMTW Attendance</title>
   <style>
     :root {
-      --bg-grad: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 52%, #e2e8f0 100%);
-      --card-bg: rgba(255, 255, 255, 0.94);
-      --card-border: rgba(148, 163, 184, 0.38);
+      --bg-grad: #f3f6fa;
+      --card-bg: #ffffff;
+      --card-border: rgba(148, 163, 184, 0.24);
       --text: #0f172a;
-      --muted: #475569;
-      --input-bg: #f1f5f9;
-      --border: #b6c2d2;
+      --muted: #64748b;
+      --input-bg: #f8fafc;
+      --border: #cbd5e1;
       --primary: #4f46e5;
+      --primary-grad: linear-gradient(135deg, #4f46e5, #6366f1);
       --accent-text: #4338ca;
-      --pill-bg: rgba(79, 70, 229, 0.14);
-      --pill-border: rgba(79, 70, 229, 0.34);
+      --pill-bg: rgba(79, 70, 229, 0.12);
+      --pill-border: rgba(79, 70, 229, 0.30);
       --green: #15803d;
       --green-bg: #dcfce7;
       --red: #dc2626;
@@ -30,11 +31,11 @@
       --amber-bg: #fef3c7;
       --blue: #2563eb;
       --blue-bg: #dbeafe;
-      --nav-bg: rgba(255, 255, 255, 0.96);
-      --shadow: 0 10px 26px rgba(15, 23, 42, 0.10);
+      --nav-bg: rgba(255, 255, 255, 0.97);
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
     }
     @media (prefers-color-scheme: dark) {
-      :root {
+      :root:not([data-theme="light"]) {
         --bg-grad: linear-gradient(135deg, #0b1120 0%, #1e1b4b 55%, #0f172a 100%);
         --card-bg: rgba(26, 36, 56, 0.90);
         --card-border: rgba(148, 163, 184, 0.28);
@@ -56,10 +57,78 @@
         --nav-bg: rgba(15, 23, 42, 0.96);
         --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
       }
-      input, select, textarea { color-scheme: dark; }
-      .bnav-item.active { background: rgba(129, 140, 248, 0.20); color: #a5b4fc; }
-      .link-roll { color: #a5b4fc; }
+      :root:not([data-theme="light"]) input,
+      :root:not([data-theme="light"]) select,
+      :root:not([data-theme="light"]) textarea { color-scheme: dark; }
+      :root:not([data-theme="light"]) .bnav-item.active { background: var(--pill-bg); color: var(--accent-text); }
+      :root:not([data-theme="light"]) .link-roll { color: var(--accent-text); }
     }
+    :root[data-theme="dark"] {
+      --bg-grad: linear-gradient(135deg, #0b1120 0%, #1e1b4b 55%, #0f172a 100%);
+      --card-bg: rgba(26, 36, 56, 0.90);
+      --card-border: rgba(148, 163, 184, 0.28);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --input-bg: rgba(15, 23, 42, 0.92);
+      --border: #475569;
+      --accent-text: #c7d2fe;
+      --pill-bg: rgba(129, 140, 248, 0.24);
+      --pill-border: rgba(129, 140, 248, 0.48);
+      --green: #4ade80;
+      --green-bg: rgba(22, 163, 74, 0.24);
+      --red: #f87171;
+      --red-bg: rgba(220, 38, 38, 0.28);
+      --amber: #fbbf24;
+      --amber-bg: rgba(217, 119, 6, 0.25);
+      --blue: #60a5fa;
+      --blue-bg: rgba(37, 99, 235, 0.28);
+      --nav-bg: rgba(15, 23, 42, 0.96);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+    :root[data-theme="dark"] input,
+    :root[data-theme="dark"] select,
+    :root[data-theme="dark"] textarea { color-scheme: dark; }
+    :root[data-theme="dark"] .bnav-item.active { background: var(--pill-bg); color: var(--accent-text); }
+    :root[data-theme="dark"] .link-roll { color: var(--accent-text); }
+
+    /* 4 Accent Color Schemes (Roll Call semantic P/A/OD colors stay locked) */
+    :root[data-accent="ocean"] {
+      --primary: #0284c7;
+      --primary-grad: linear-gradient(135deg, #0284c7, #0ea5e9);
+      --accent-text: #0369a1;
+      --pill-bg: rgba(2, 132, 199, 0.13);
+      --pill-border: rgba(2, 132, 199, 0.34);
+    }
+    :root[data-accent="emerald"] {
+      --primary: #059669;
+      --primary-grad: linear-gradient(135deg, #059669, #10b981);
+      --accent-text: #047857;
+      --pill-bg: rgba(5, 150, 105, 0.13);
+      --pill-border: rgba(5, 150, 105, 0.34);
+    }
+    :root[data-accent="slate"] {
+      --primary: #334155;
+      --primary-grad: linear-gradient(135deg, #334155, #475569);
+      --accent-text: #1e293b;
+      --pill-bg: rgba(51, 65, 85, 0.13);
+      --pill-border: rgba(51, 65, 85, 0.34);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"])[data-accent="ocean"] { --accent-text: #7dd3fc; --pill-bg: rgba(56, 189, 248, 0.22); --pill-border: rgba(56, 189, 248, 0.45); }
+      :root:not([data-theme="light"])[data-accent="emerald"] { --accent-text: #6ee7b7; --pill-bg: rgba(16, 185, 129, 0.22); --pill-border: rgba(16, 185, 129, 0.45); }
+      :root:not([data-theme="light"])[data-accent="slate"] { --primary: #475569; --primary-grad: linear-gradient(135deg, #475569, #64748b); --accent-text: #e2e8f0; --pill-bg: rgba(148, 163, 184, 0.22); --pill-border: rgba(148, 163, 184, 0.45); }
+    }
+    :root[data-theme="dark"][data-accent="ocean"] { --accent-text: #7dd3fc; --pill-bg: rgba(56, 189, 248, 0.22); --pill-border: rgba(56, 189, 248, 0.45); }
+    :root[data-theme="dark"][data-accent="emerald"] { --accent-text: #6ee7b7; --pill-bg: rgba(16, 185, 129, 0.22); --pill-border: rgba(16, 185, 129, 0.45); }
+    :root[data-theme="dark"][data-accent="slate"] { --primary: #475569; --primary-grad: linear-gradient(135deg, #475569, #64748b); --accent-text: #e2e8f0; --pill-bg: rgba(148, 163, 184, 0.22); --pill-border: rgba(148, 163, 184, 0.45); }
+
+    .accent-dots { display: flex; gap: 10px; align-items: center; margin-top: 6px; }
+    .accent-dot {
+      width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 0.78rem; font-weight: 900;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .accent-dot.active { box-shadow: 0 0 0 2.5px var(--card-bg), 0 0 0 4.5px var(--primary); transform: scale(1.06); }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -310,7 +379,7 @@
       width: 100%; padding: 11px 14px; border: none; border-radius: 12px; font-weight: 700; font-size: 0.9rem;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
     }
-    .btn-primary { background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; }
+    .btn-primary { background: var(--primary-grad); color: #fff; }
     .btn-green { background: var(--green); color: #fff; }
     .btn-red { background: var(--red); color: #fff; }
     .btn-outline { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); }
@@ -588,6 +657,16 @@
     .settings-acc-body { padding: 12px 14px 14px; }
 
   </style>
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('vmtw_sf_theme') || 'auto';
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+        var a = localStorage.getItem('vmtw_sf_accent') || 'indigo';
+        if (a && a !== 'indigo') document.documentElement.setAttribute('data-accent', a);
+      } catch(e) {}
+    })();
+  </script>
 </head>
 <body>
 <div id="sf-pop-confirm" class="pop-overlay hidden" onclick="hidePopConfirm()"><div class="pop-card" onclick="event.stopPropagation(); hidePopConfirm();"><div class="pop-ico" id="sf-pop-ico">✓</div><div class="pop-title" id="sf-pop-title">Done!</div><div class="pop-sub" id="sf-pop-sub"></div></div></div>
@@ -619,7 +698,7 @@
         <img id="hdr-logo" class="header-logo hidden" alt="Logo">
         <div style="min-width:0;">
           <div class="brand-title">Attendance</div>
-          <div class="brand-sub" id="hdr-sub">VMTW ECE • v13.1.3</div>
+          <div class="brand-sub" id="hdr-sub">VMTW ECE • v13.1.4</div>
         </div>
       </div>
       <div class="header-actions">
@@ -1027,6 +1106,25 @@
     <!-- 8. SETTINGS, GITHUB PAGES, PUBLIC REGISTER SYNC, DISASTER RECOVERY & ARCHIVE -->
     <div id="screen-settings" class="hidden no-print">
       <details class="settings-acc" open>
+        <summary><span class="acc-title">Appearance (Theme &amp; Accent)</span></summary>
+        <div class="settings-acc-body">
+          <label>Theme Mode</label>
+          <div class="seg-tabs three" style="margin-bottom:10px;">
+            <button type="button" class="seg-btn" id="thm-auto" onclick="setAppTheme('auto')">Auto</button>
+            <button type="button" class="seg-btn" id="thm-light" onclick="setAppTheme('light')">☀ Light</button>
+            <button type="button" class="seg-btn" id="thm-dark" onclick="setAppTheme('dark')">🌙 Dark</button>
+          </div>
+          <label>Accent Color (Buttons &amp; Tabs Only)</label>
+          <div class="accent-dots">
+            <button type="button" class="accent-dot" id="acc-indigo" style="background:#4f46e5;" title="Indigo" onclick="setAppAccent('indigo')"></button>
+            <button type="button" class="accent-dot" id="acc-ocean" style="background:#0284c7;" title="Ocean Blue" onclick="setAppAccent('ocean')"></button>
+            <button type="button" class="accent-dot" id="acc-emerald" style="background:#059669;" title="Emerald" onclick="setAppAccent('emerald')"></button>
+            <button type="button" class="accent-dot" id="acc-slate" style="background:#334155;" title="Slate" onclick="setAppAccent('slate')"></button>
+          </div>
+        </div>
+      </details>
+
+      <details class="settings-acc">
         <summary><span class="acc-title">GitHub Pages Student Portal (5 PM Push)</span></summary>
         <div class="settings-acc-body">
         <p style="font-size:0.78rem; color:var(--muted); margin:0 0 8px;">Pushes a sanitized <code>attendance-data.json</code> (zero phone numbers, zero PIN) once daily at 5:00 PM so students never hit Apps Script.</p>
@@ -4488,6 +4586,36 @@ function exportMentorReportCsv() {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
   showToast('Mentoring report CSV downloaded!', 'success');
 }
+
+
+/* ==================== SF-v13.1.4: THEME & ACCENT CONTROLS ==================== */
+function setAppTheme(mode) {
+  const m = (mode === 'light' || mode === 'dark') ? mode : 'auto';
+  localStorage.setItem('vmtw_sf_theme', m);
+  if (m === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', m);
+  syncThemeControlsUI();
+}
+function setAppAccent(acc) {
+  const a = ['indigo', 'ocean', 'emerald', 'slate'].includes(acc) ? acc : 'indigo';
+  localStorage.setItem('vmtw_sf_accent', a);
+  if (a === 'indigo') document.documentElement.removeAttribute('data-accent');
+  else document.documentElement.setAttribute('data-accent', a);
+  syncThemeControlsUI();
+}
+function syncThemeControlsUI() {
+  const m = localStorage.getItem('vmtw_sf_theme') || 'auto';
+  ['auto', 'light', 'dark'].forEach(k => {
+    const b = document.getElementById('thm-' + k);
+    if (b) b.classList.toggle('active', k === m);
+  });
+  const a = localStorage.getItem('vmtw_sf_accent') || 'indigo';
+  ['indigo', 'ocean', 'emerald', 'slate'].forEach(k => {
+    const d = document.getElementById('acc-' + k);
+    if (d) { d.classList.toggle('active', k === a); d.textContent = (k === a) ? '✓' : ''; }
+  });
+}
+window.addEventListener('DOMContentLoaded', syncThemeControlsUI);
 
 </script>
 </body>
