@@ -564,6 +564,29 @@
     .m-tag { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 0.65rem; font-weight: 800; background: var(--pill-bg); color: var(--accent-text); }
     .per-edit-row { display: grid; grid-template-columns: 58px 1fr 1fr 34px; gap: 6px; align-items: center; margin-bottom: 6px; }
 
+
+    /* SF-v13.1.0 Polish: Collapsible Settings Accordions */
+    .settings-acc {
+      background: var(--card-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border); border-radius: 16px; padding: 0;
+      box-shadow: var(--shadow); margin-bottom: 10px; overflow: hidden;
+    }
+    .settings-acc > summary {
+      list-style: none; padding: 13px 14px; font-weight: 800; font-size: 0.92rem; color: var(--text);
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none;
+    }
+    .settings-acc > summary::-webkit-details-marker { display: none; }
+    .settings-acc > summary .acc-title { display: flex; align-items: center; gap: 7px; }
+    .settings-acc > summary .acc-title::before {
+      content: ''; display: inline-block; width: 4px; height: 15px; border-radius: 4px; background: var(--primary);
+    }
+    .settings-acc > summary::after {
+      content: '▾'; font-size: 0.95rem; color: var(--muted); transition: transform .18s ease;
+    }
+    .settings-acc[open] > summary::after { transform: rotate(180deg); color: var(--accent-text); }
+    .settings-acc[open] > summary { border-bottom: 1px solid var(--border); }
+    .settings-acc-body { padding: 12px 14px 14px; }
+
   </style>
 </head>
 <body>
@@ -595,8 +618,8 @@
       <div class="header-left">
         <img id="hdr-logo" class="header-logo hidden" alt="Logo">
         <div style="min-width:0;">
-          <div class="brand-title">Attendance Portal</div>
-          <div class="brand-sub" id="hdr-sub">VMTW • ECE v3.6.2 (v13.1.0 PWA)</div>
+          <div class="brand-title">Attendance</div>
+          <div class="brand-sub" id="hdr-sub">VMTW ECE • v13.1.0</div>
         </div>
       </div>
       <div class="header-actions">
@@ -911,13 +934,19 @@
       <div class="glass-card">
         <div class="section-head">My Timetable</div>
         <div id="tt-viewer" style="margin-bottom:10px;"></div>
-        <div class="grid-2">
-          <div><label>Upload Timetable CSV</label><input type="file" id="tt-csv-file" accept=".csv"></div>
-          <div><label>Or Timetable Photo</label><input type="file" id="tt-img-file" accept="image/*"></div>
+        <div style="margin-bottom:8px;">
+          <label>Upload Timetable CSV</label>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="file" id="tt-csv-file" accept=".csv">
+            <button class="btn btn-outline btn-sm" style="flex-shrink:0;" onclick="handleTimetableCsv()">Import CSV</button>
+          </div>
         </div>
-        <div class="grid-2">
-          <button class="btn btn-outline btn-sm" style="width:100%;" onclick="handleTimetableCsv()">Import CSV</button>
-          <button class="btn btn-outline btn-sm" style="width:100%;" onclick="handleTimetableImg()">Save Photo</button>
+        <div>
+          <label>Or Timetable Photo</label>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="file" id="tt-img-file" accept="image/*">
+            <button class="btn btn-outline btn-sm" style="flex-shrink:0;" onclick="handleTimetableImg()">Save Photo</button>
+          </div>
         </div>
       </div>
 
@@ -989,8 +1018,9 @@
 
     <!-- 8. SETTINGS, GITHUB PAGES, PUBLIC REGISTER SYNC, DISASTER RECOVERY & ARCHIVE -->
     <div id="screen-settings" class="hidden no-print">
-      <div class="glass-card">
-        <div class="section-head">GitHub Pages Student Portal (5 PM Push)</div>
+      <details class="settings-acc" open>
+        <summary><span class="acc-title">GitHub Pages Student Portal (5 PM Push)</span></summary>
+        <div class="settings-acc-body">
         <p style="font-size:0.78rem; color:var(--muted); margin:0 0 8px;">Pushes a sanitized <code>attendance-data.json</code> (zero phone numbers, zero PIN) once daily at 5:00 PM so students never hit Apps Script.</p>
         <div id="gh-pages-info" style="font-size:0.78rem; margin-bottom:9px; line-height:1.5;"></div>
         <div class="grid-2">
@@ -1006,9 +1036,11 @@
           <button class="btn btn-primary btn-sm" style="width:100%;" onclick="runGithubPushNow()">Push to GitHub Now</button>
         </div>
       </div>
+      </details>
 
-      <div class="glass-card">
-        <div class="section-head">Public Register &amp; Disaster Recovery</div>
+      <details class="settings-acc">
+        <summary><span class="acc-title">Public Register &amp; Disaster Recovery</span></summary>
+        <div class="settings-acc-body">
         <p style="font-size:0.78rem; color:var(--muted); margin:0 0 8px;">Syncs active <code>Reg_...</code> tabs to a separate view-only student Sheet (no phone numbers), saves daily <code>.xlsx</code> Drive backups (30-day retention), and optionally emails an offsite Excel copy.</p>
         <div id="pub-reg-info" style="font-size:0.78rem; margin-bottom:9px; line-height:1.5;"></div>
         <div class="grid-2">
@@ -1024,17 +1056,21 @@
           <a id="btn-dl-master-xlsx" class="btn btn-outline btn-sm" style="width:100%;" href="#" target="_blank" rel="noopener">Download Master .xlsx</a>
         </div>
       </div>
+      </details>
 
-      <div class="glass-card">
-        <div class="section-head">Student Profile Photos (Google Drive)</div>
+      <details class="settings-acc">
+        <summary><span class="acc-title">Student Profile Photos (Google Drive)</span></summary>
+        <div class="settings-acc-body">
         <p style="font-size:0.78rem; color:var(--muted); margin:0 0 8px;">Reads private student photos (named by Roll No., e.g. <code>25UP1A0401.jpg</code>) from your Google Drive folder and shows them inside the Student Profile popup.</p>
         <div id="photo-sync-info" style="font-size:0.78rem; margin-bottom:8px; line-height:1.45;"></div>
         <div style="margin-bottom:8px;"><label>Google Drive Folder ID (or URL)</label><input type="text" id="cfg-photo-folder" autocomplete="off" placeholder="Paste Drive Folder ID"></div>
         <button class="btn btn-primary btn-sm" id="btn-sync-photos" style="width:100%;" onclick="runSyncStudentPhotos()">Sync Photo Index</button>
       </div>
+      </details>
 
-      <div class="glass-card">
-        <div class="section-head">College Logo &amp; Settings</div>
+      <details class="settings-acc">
+        <summary><span class="acc-title">College Logo &amp; Settings</span></summary>
+        <div class="settings-acc-body">
         <div style="margin-bottom:10px;">
           <label>Upload College Logo (PNG / JPG / WebP)</label>
           <div style="display:flex; gap:6px;">
@@ -1063,22 +1099,27 @@
         </div>
         <button class="btn btn-primary" onclick="saveSettingsUI()">Save Settings</button>
       </div>
+      </details>
 
-            <div class="glass-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <div class="section-head" style="margin:0;">Periods &amp; Timings Editor</div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="sfAddPeriodRow()">+ Add Period</button>
-        </div>
+            <details class="settings-acc">
+        <summary><span class="acc-title">Periods &amp; Timings Editor</span></summary>
+        <div class="settings-acc-body">
+          <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="sfAddPeriodRow()">+ Add Period</button>
+          </div>
         <div id="sf-periods-editor"></div>
         <button type="button" class="btn btn-primary" style="margin-top:8px;" onclick="sfSavePeriodsUI()">Save Periods &amp; Timings</button>
       </div>
+      </details>
 
-      <div class="glass-card">
-        <div class="section-head">End-of-Semester Archive</div>
+      <details class="settings-acc">
+        <summary><span class="acc-title">End-of-Semester Archive</span></summary>
+        <div class="settings-acc-body">
         <div style="margin-bottom:8px;"><label>Archive Label</label><input type="text" id="arc-label" value="Sem_Archive_2026"></div>
         <label class="chk-row" style="margin-bottom:10px;"><input type="checkbox" id="arc-clear"> Clear Attendance_Log after backup</label>
         <button class="btn btn-red" onclick="runArchiveUI()">Archive to Google Drive</button>
       </div>
+      </details>
       <div id="settings-credit" class="credit-line"></div>
     </div>
 
@@ -3798,10 +3839,10 @@ function populateSettingsForm() {
   const portalUrl = safeHttpsUrl(CONFIG && CONFIG.publicPortalUrl);
   const infoLines = [];
   if (portalUrl) {
-    infoLines.push(`Student HTML Portal: <a href="${escAttr(portalUrl)}" target="_blank" rel="noopener" style="color:var(--primary); font-weight:700;">Open Filterable Page</a>`);
+    infoLines.push(`Student HTML Portal: <a href="${escAttr(portalUrl)}" target="_blank" rel="noopener" style="color:var(--accent-text); font-weight:700;">Open Filterable Page</a>`);
   }
   infoLines.push(pubUrl
-    ? `Public Sheet: <a href="${escAttr(pubUrl)}" target="_blank" rel="noopener" style="color:var(--primary); font-weight:700;">Open View-Only Register</a>`
+    ? `Public Sheet: <a href="${escAttr(pubUrl)}" target="_blank" rel="noopener" style="color:var(--accent-text); font-weight:700;">Open View-Only Register</a>`
     : 'Public Sheet: Not created yet — tap <strong>Sync &amp; Backup Now</strong>.');
   infoLines.push(`Last Drive Backup: <strong>${escHtml(s.lastBackupDate || 'Never')}</strong>`);
   infoLines.push(`Offsite Email: <strong>${escHtml(s.backupEmailMasked || 'Not set')}</strong>${s.lastEmailBackupDate ? ' • Last sent: ' + escHtml(s.lastEmailBackupDate) : ''}`);
@@ -3829,7 +3870,7 @@ function populateSettingsForm() {
     const ghUrl = safeHttpsUrl(s.githubPagesUrl);
     const ghLines = [];
     ghLines.push(ghUrl
-      ? `Student Link: <a href="${escAttr(ghUrl)}" target="_blank" rel="noopener" style="color:var(--primary); font-weight:700;">${escHtml(ghUrl)}</a>`
+      ? `Student Link: <a href="${escAttr(ghUrl)}" target="_blank" rel="noopener" style="color:var(--accent-text); font-weight:700;">${escHtml(ghUrl)}</a>`
       : 'Student Link: Enter GitHub Username &amp; Repo below.');
     ghLines.push(`Last GitHub Push: <strong>${escHtml(s.lastGithubPushDate || 'Never')}</strong> • Token: <strong>${s.hasGithubToken ? 'Saved' : 'Not set'}</strong>`);
     ghInfoEl.innerHTML = ghLines.join('<br>');
