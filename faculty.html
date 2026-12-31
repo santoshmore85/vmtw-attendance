@@ -514,9 +514,60 @@
       .container { max-width: 100% !important; }
       .reg-print-card { border: none; padding: 0; box-shadow: none; }
     }
+
+    /* SF-v13.1.0 Upgrades: Pop-In Confirmations, Desktop Light-Theme Grid, Mentor Module & Periods Editor */
+    @media (min-width: 720px) {
+      .rc-grid-3 { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 7px; }
+      .rc-grid-5 { grid-template-columns: repeat(8, minmax(0, 1fr)) !important; gap: 6px; }
+    }
+    @media (prefers-color-scheme: light) {
+      .st-card { border-width: 1.5px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06); }
+      .st-card:not(.absent):not(.od) { border-color: #16a34a; background: #dcfce7; }
+      .st-card.absent { border-color: #dc2626; background: #fee2e2; }
+      .st-card.od { border-color: #2563eb; background: #dbeafe; }
+      .glass-card { border-color: rgba(100, 116, 139, 0.34); }
+    }
+    .pop-overlay {
+      position: fixed; inset: 0; z-index: 260; display: flex; align-items: center; justify-content: center;
+      background: rgba(15, 23, 42, 0.44); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      padding: 16px;
+    }
+    .pop-card {
+      background: var(--card-bg); border: 1.5px solid var(--border); border-radius: 20px;
+      padding: 22px 24px; text-align: center; max-width: 320px; width: 100%;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.32);
+      animation: sfPopIn .26s cubic-bezier(.2, .9, .2, 1);
+    }
+    @keyframes sfPopIn { 0% { opacity: 0; transform: scale(.82); } 100% { opacity: 1; transform: scale(1); } }
+    .pop-ico {
+      width: 54px; height: 54px; border-radius: 50%; margin: 0 auto 10px;
+      background: var(--green-bg); color: var(--green); border: 2px solid var(--green);
+      display: flex; align-items: center; justify-content: center; font-size: 1.7rem; font-weight: 900;
+    }
+    .pop-title { font-weight: 900; font-size: 1.05rem; margin-bottom: 4px; color: var(--text); }
+    .pop-sub { font-size: 0.8rem; color: var(--muted); font-weight: 600; line-height: 1.4; }
+
+    /* Mentor Module */
+    .mentee-card {
+      padding: 11px 12px; border-radius: 13px; border: 1px solid var(--border);
+      background: var(--input-bg); margin-bottom: 9px;
+    }
+    .mentee-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .mentee-contacts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .m-act-btn {
+      display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 8px;
+      font-size: 0.72rem; font-weight: 700; text-decoration: none; border: 1px solid var(--border);
+      background: var(--card-bg); color: var(--text); cursor: pointer;
+    }
+    .m-act-btn.wa { background: var(--green-bg); color: var(--green); border-color: rgba(22, 163, 74, 0.35); }
+    .m-act-btn.sms { background: var(--blue-bg); color: var(--blue); border-color: rgba(37, 99, 235, 0.35); }
+    .m-tag { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 0.65rem; font-weight: 800; background: var(--pill-bg); color: var(--accent-text); }
+    .per-edit-row { display: grid; grid-template-columns: 58px 1fr 1fr 34px; gap: 6px; align-items: center; margin-bottom: 6px; }
+
   </style>
 </head>
 <body>
+<div id="sf-pop-confirm" class="pop-overlay hidden" onclick="hidePopConfirm()"><div class="pop-card" onclick="event.stopPropagation(); hidePopConfirm();"><div class="pop-ico" id="sf-pop-ico">✓</div><div class="pop-title" id="sf-pop-title">Done!</div><div class="pop-sub" id="sf-pop-sub"></div></div></div>
 <div class="toast-wrap no-print" id="toast-wrap"></div>
 
 <div class="container">
@@ -545,10 +596,11 @@
         <img id="hdr-logo" class="header-logo hidden" alt="Logo">
         <div style="min-width:0;">
           <div class="brand-title">Attendance Portal</div>
-          <div class="brand-sub" id="hdr-sub">VMTW • ECE v3.6.2 (v13.0.1 PWA)</div>
+          <div class="brand-sub" id="hdr-sub">VMTW • ECE v3.6.2 (v13.1.0 PWA)</div>
         </div>
       </div>
       <div class="header-actions">
+        <button class="icon-btn" id="btn-mentor-icon" title="My Mentees" onclick="switchTab('mentor')">👥</button>
         <button class="icon-btn" id="btn-reports-icon" title="Reports" onclick="switchTab('reports')">📊</button>
         <button class="icon-btn" id="btn-tt-icon" title="Timetable" onclick="openTimetableModal()">🕒</button>
         <button class="icon-btn" id="btn-settings-icon" title="Admin (Setup & Settings)" onclick="openAdminMenu()">⚙</button>
@@ -588,19 +640,14 @@
       </div>
       <label>Select Period(s) <span style="font-weight:500; text-transform:none;">(08:55–15:50)</span></label>
       <div id="period-grid" class="period-grid"></div>
-      <details>
-        <summary>More Options (Hours, Topic, Edit Existing)</summary>
-        <div style="margin-top:9px;">
-          <div class="grid-2">
-            <div>
-              <label>Counting Block</label>
-              <select id="sel-hours"><option value="1">1-Hr (1, 2, 3…)</option><option value="2">2-Hr Block (2, 4, 6…)</option><option value="3">3-Hr Block (3, 6, 9…)</option><option value="4">4-Hr Block (4, 8, 12…)</option></select>
-            </div>
-            <div><label>Topic Taught</label><input type="text" id="inp-topic" placeholder="Optional topic"></div>
-          </div>
-          <label class="chk-row"><input type="checkbox" id="chk-edit-existing"> Edit already-submitted attendance</label>
-        </div>
-      </details>
+      <div style="margin-bottom:10px;">
+        <label>Topic Taught (Optional)</label>
+        <input type="text" id="inp-topic" placeholder="e.g., Unit 3 — AM Demodulation">
+      </div>
+      <div class="hidden">
+        <select id="sel-hours"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+        <input type="checkbox" id="chk-edit-existing">
+      </div>
       <button class="btn btn-primary" id="btn-take-continue" onclick="startRollCall()">Select Period(s) to Continue</button>
     </div>
 
@@ -1017,6 +1064,15 @@
         <button class="btn btn-primary" onclick="saveSettingsUI()">Save Settings</button>
       </div>
 
+            <div class="glass-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div class="section-head" style="margin:0;">Periods &amp; Timings Editor</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="sfAddPeriodRow()">+ Add Period</button>
+        </div>
+        <div id="sf-periods-editor"></div>
+        <button type="button" class="btn btn-primary" style="margin-top:8px;" onclick="sfSavePeriodsUI()">Save Periods &amp; Timings</button>
+      </div>
+
       <div class="glass-card">
         <div class="section-head">End-of-Semester Archive</div>
         <div style="margin-bottom:8px;"><label>Archive Label</label><input type="text" id="arc-label" value="Sem_Archive_2026"></div>
@@ -1024,6 +1080,29 @@
         <button class="btn btn-red" onclick="runArchiveUI()">Archive to Google Drive</button>
       </div>
       <div id="settings-credit" class="credit-line"></div>
+    </div>
+
+    <!-- 10. STANDALONE MENTOR MODULE (SF-v13.1.0) -->
+    <div id="screen-mentor" class="hidden no-print">
+      <div class="glass-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:9px;">
+          <div class="section-head" style="margin:0;">My Mentees</div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openMentorImportCsvModal()">Import CSV</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="exportMentorReportCsv()">Export CSV</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openMenteeEditModal(null)">+ Add</button>
+          </div>
+        </div>
+        <div id="mentor-sync-note" class="warn-banner hidden" style="margin-bottom:8px; font-size:0.75rem;"></div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;" id="mentor-filter-chips">
+          <button type="button" class="chip-toggle on" data-mf="ALL" onclick="setMentorFilter('ALL')">All</button>
+          <button type="button" class="chip-toggle" data-mf="LOW" onclick="setMentorFilter('LOW')">&lt;75% Att</button>
+          <button type="button" class="chip-toggle" data-mf="NOREMARK" onclick="setMentorFilter('NOREMARK')">No Remarks</button>
+        </div>
+        <input type="text" id="mentor-search" placeholder="Search Roll No., Name, or Year..." oninput="renderMenteesList()" style="margin-bottom:9px;">
+        <div id="mentor-count" style="font-size:0.74rem; color:var(--muted); font-weight:700; margin-bottom:8px;"></div>
+        <div id="mentor-list"></div>
+      </div>
     </div>
 
     <!-- BOTTOM NAV BAR (3 DAILY TABS, BIGGER ICONS) -->
@@ -2369,7 +2448,7 @@ function commitSave(forceOverwrite) {
       resetTakeTransientInputs();
       recordLocalSubmitted(payload);
       if (res.rebuildJob) triggerBackgroundRebuild(res.rebuildJob);
-      showToast(`Submitted ${res.savedCount} records!`, 'success');
+      showPopConfirm(STATE.existingSessionKey ? 'Attendance Updated!' : 'Attendance Submitted!', `${(CONFIG.classes.find(c=>c.id===payload.classId)||{}).label || ''} • Sec ${payload.section} • ${payload.period}`);
       backToSetup(); refreshSubmittedBadges();
     })
     .withFailureHandler(err => {
@@ -2809,7 +2888,7 @@ function renderReportRows() {
   el.innerHTML = rows.map(s => {
     const waNum = formatWaPhone(s.parentMobile);
     const msg = encodeURIComponent(`Dear Parent, your ward ${s.name} (${s.rollNo}) has ${s.pct}% attendance (${s.attended}/${s.held} hrs) in ${cls.label}. Please ensure regular attendance.`);
-    return `<div class="report-row"><div style="min-width:0;"><div style="font-size:0.86rem;"><span class="link-roll" data-roll="${escAttr(s.rollNo)}" onclick="openStudentProfile(this.dataset.roll)">${escHtml(formatDisplayRoll(s.rollNo))}</span> • <strong>${escHtml(formatShortName(s.name))}</strong> ${s.consecAbsent >= 3 ? `<span class="band-pill band-Detention">${s.consecAbsent}d Absent</span>` : ''}</div><div style="font-size:0.75rem; color:var(--muted);">${s.attended}/${s.held} hrs${s.muHours ? ' (+' + s.muHours + 'h MU)' : ''} • <strong>${s.held ? s.pct + '%' : 'N/A'}</strong> <span class="band-pill band-${escAttr(s.band)}">${escHtml(s.band)}</span></div></div>${waNum ? `<a href="https://wa.me/${escAttr(waNum)}?text=${escAttr(msg)}" target="_blank" rel="noopener" class="btn btn-green btn-sm">Parent WA</a>` : ''}</div>`;
+    return `<div class="report-row"><div style="min-width:0;"><div style="font-size:0.86rem;"><span class="link-roll" data-roll="${escAttr(s.rollNo)}" onclick="openStudentProfile(this.dataset.roll)">${escHtml(formatDisplayRoll(s.rollNo))}</span> • <strong>${escHtml(formatShortName(s.name))}</strong> ${s.consecAbsent >= 3 ? `<span class="band-pill band-Detention">${s.consecAbsent}d Absent</span>` : ''}</div><div style="font-size:0.75rem; color:var(--muted);">${s.attended}/${s.held} hrs${s.muHours ? ' (+' + s.muHours + 'h MU)' : ''} • <strong>${s.held ? s.pct + '%' : 'N/A'}</strong> <span class="band-pill band-${escAttr(s.band)}">${escHtml(s.band)}</span>${(() => { const lim = (CONFIG && CONFIG.settings && Number(CONFIG.settings.condonationLimit)) || 75; if (s.held > 0 && s.pct < lim && lim < 100) { const need = Math.max(0, Math.ceil((lim * s.held - 100 * s.attended) / (100 - lim))); return need > 0 ? ` • <strong style="color:var(--red);">Need +${need} cls for ${lim}%</strong>` : ''; } return ''; })()}</div></div>${waNum ? `<a href="https://wa.me/${escAttr(waNum)}?text=${escAttr(msg)}" target="_blank" rel="noopener" class="btn btn-green btn-sm">Parent WA</a>` : ''}</div>`;
   }).join('');
 }
 
@@ -3882,7 +3961,7 @@ function runArchiveUI() {
 /* ==================== NAVIGATION ==================== */
 
 function hideAllScreens() {
-  ['screen-take', 'screen-rollcall', 'screen-confirm', 'screen-daily', 'screen-register', 'screen-reports', 'screen-directory', 'screen-students', 'screen-settings']
+  ['screen-take', 'screen-rollcall', 'screen-confirm', 'screen-daily', 'screen-register', 'screen-reports', 'screen-directory', 'screen-students', 'screen-settings', 'screen-mentor']
     .forEach(id => document.getElementById(id).classList.add('hidden'));
 }
 function backToRollCall(fromPop) {
@@ -3911,6 +3990,8 @@ function switchTab(tab, fromPop) {
   });
   const isAdmin = (tab === 'directory' || tab === 'students' || tab === 'settings');
   if (isAdmin) LAST_ADMIN_TAB = tab;
+  const menBtn = document.getElementById('btn-mentor-icon');
+  if (menBtn) menBtn.classList.toggle('active', tab === 'mentor');
   const repBtn = document.getElementById('btn-reports-icon');
   if (repBtn) repBtn.classList.toggle('active', tab === 'reports');
   const setBtn = document.getElementById('btn-settings-icon');
@@ -3930,8 +4011,435 @@ function switchTab(tab, fromPop) {
   document.getElementById('screen-' + tab).classList.remove('hidden');
   CURRENT_SCREEN = tab;
   if (tab === 'directory') loadDirectory(false);
+  if (tab === 'mentor') loadMenteesUI(false);
+  if (tab === 'settings') sfRenderPeriodsEditor();
   if (!fromPop && tab !== 'take') pushNavState(tab);
 }
+
+
+/* ============================================================================
+ *  SF-v13.1.0 ADD-ONS — POP-IN CONFIRMATIONS, STANDALONE MENTOR & PERIODS EDITOR
+ * ============================================================================ */
+
+let SF_POP_TIMER = null;
+function showPopConfirm(title, sub, icon) {
+  const ov = document.getElementById('sf-pop-confirm');
+  if (!ov) { showToast(title, 'success'); return; }
+  document.getElementById('sf-pop-ico').textContent = icon || '✓';
+  document.getElementById('sf-pop-title').textContent = title || 'Done!';
+  document.getElementById('sf-pop-sub').textContent = sub || '';
+  ov.classList.remove('hidden');
+  if (navigator.vibrate) navigator.vibrate([18, 40, 22]);
+  if (SF_POP_TIMER) clearTimeout(SF_POP_TIMER);
+  SF_POP_TIMER = setTimeout(hidePopConfirm, 2100);
+}
+function hidePopConfirm() {
+  if (SF_POP_TIMER) { clearTimeout(SF_POP_TIMER); SF_POP_TIMER = null; }
+  const ov = document.getElementById('sf-pop-confirm');
+  if (ov) ov.classList.add('hidden');
+}
+
+/* ==================== PERIODS & TIMINGS EDITOR ==================== */
+let SF_EDIT_PERIODS = [];
+(function loadSavedCustomPeriods() {
+  try {
+    const raw = localStorage.getItem('vmtw_sf_custom_periods');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length && typeof PERIODS !== 'undefined') {
+        PERIODS.length = 0;
+        parsed.forEach(p => PERIODS.push(p));
+      }
+    }
+  } catch (e) {}
+})();
+
+function sfRenderPeriodsEditor() {
+  const el = document.getElementById('sf-periods-editor');
+  if (!el || typeof PERIODS === 'undefined') return;
+  SF_EDIT_PERIODS = PERIODS.map(p => ({ id: p.id, start: p.start, end: p.end }));
+  sfDrawPeriodRows();
+}
+function sfDrawPeriodRows() {
+  const el = document.getElementById('sf-periods-editor');
+  if (!el) return;
+  el.innerHTML = SF_EDIT_PERIODS.map((p, i) => `
+    <div class="per-edit-row">
+      <input type="text" value="${escAttr(p.id)}" onchange="SF_EDIT_PERIODS[${i}].id=this.value.trim().toUpperCase()" placeholder="P1">
+      <input type="time" value="${escAttr(p.start)}" onchange="SF_EDIT_PERIODS[${i}].start=this.value">
+      <input type="time" value="${escAttr(p.end)}" onchange="SF_EDIT_PERIODS[${i}].end=this.value">
+      <button type="button" class="btn btn-red btn-sm" style="padding:5px 7px;" onclick="SF_EDIT_PERIODS.splice(${i},1); sfDrawPeriodRows();">✕</button>
+    </div>`).join('');
+}
+function sfAddPeriodRow() {
+  const n = SF_EDIT_PERIODS.length + 1;
+  SF_EDIT_PERIODS.push({ id: 'P' + n, start: '15:50', end: '16:50' });
+  sfDrawPeriodRows();
+}
+function sfSavePeriodsUI() {
+  const valid = SF_EDIT_PERIODS.filter(p => p.id && p.start && p.end);
+  if (!valid.length) { showToast('Add at least one valid period', 'error'); return; }
+  localStorage.setItem('vmtw_sf_custom_periods', JSON.stringify(valid));
+  if (typeof PERIODS !== 'undefined') {
+    PERIODS.length = 0;
+    valid.forEach(p => PERIODS.push(p));
+    if (typeof renderPeriods === 'function') renderPeriods();
+  }
+  google.script.run
+    .withSuccessHandler(() => showPopConfirm('Periods Saved!', `${valid.length} period(s) updated.`))
+    .withFailureHandler(() => showPopConfirm('Periods Saved Locally!', `${valid.length} period(s) applied on this device.`))
+    .facultyCall(getSessionToken(), 'savePeriodsConfig', [valid]);
+}
+
+/* ==================== STANDALONE MENTOR MODULE ==================== */
+const MENTOR_LOCAL_KEY = 'vmtw_sf_mentees_v1';
+let MENTEES_LIST = [];
+let MENTOR_FILTER = 'ALL';
+let MENTOR_REMOTE_READY = true;
+
+function getLocalMentees() {
+  try { return JSON.parse(localStorage.getItem(MENTOR_LOCAL_KEY) || '[]'); } catch (e) { return []; }
+}
+function saveLocalMentees(list) {
+  try { localStorage.setItem(MENTOR_LOCAL_KEY, JSON.stringify(list || [])); } catch (e) {}
+}
+
+function loadMenteesUI(forceToast) {
+  const cached = getLocalMentees();
+  if (cached.length && !MENTEES_LIST.length) { MENTEES_LIST = cached; renderMenteesList(); }
+  setLoading(true);
+  google.script.run
+    .withSuccessHandler(res => {
+      setLoading(false);
+      MENTOR_REMOTE_READY = true;
+      MENTEES_LIST = (res && res.mentees) || [];
+      saveLocalMentees(MENTEES_LIST);
+      const note = document.getElementById('mentor-sync-note');
+      if (note) note.classList.add('hidden');
+      renderMenteesList();
+      if (forceToast) showToast('Mentees synced!', 'success');
+    })
+    .withFailureHandler(() => {
+      setLoading(false);
+      MENTOR_REMOTE_READY = false;
+      MENTEES_LIST = getLocalMentees();
+      const note = document.getElementById('mentor-sync-note');
+      if (note) {
+        note.textContent = 'Local mode: Add SF_v13.1_Addons.gs to Apps Script to sync Mentees & Remarks to Google Sheets.';
+        note.classList.remove('hidden');
+      }
+      renderMenteesList();
+    })
+    .facultyCall(getSessionToken(), 'listMentees', []);
+}
+
+function setMentorFilter(f) {
+  MENTOR_FILTER = f;
+  document.querySelectorAll('#mentor-filter-chips .chip-toggle').forEach(b => b.classList.toggle('on', b.dataset.mf === f));
+  renderMenteesList();
+}
+
+function getMenteeAttMap() {
+  const map = {};
+  if (typeof STATE !== 'undefined' && STATE.reportData && Array.isArray(STATE.reportData.students)) {
+    STATE.reportData.students.forEach(s => { map[String(s.rollNo || '').toUpperCase()] = s; });
+  }
+  return map;
+}
+
+function renderMenteesList() {
+  const q = String((document.getElementById('mentor-search') && document.getElementById('mentor-search').value) || '').trim().toLowerCase();
+  const attMap = getMenteeAttMap();
+  const lim = (typeof CONFIG !== 'undefined' && CONFIG && CONFIG.settings && Number(CONFIG.settings.condonationLimit)) || 75;
+
+  const list = MENTEES_LIST.filter(m => {
+    const att = attMap[m.rollNo];
+    if (MENTOR_FILTER === 'LOW' && !(att && att.held > 0 && att.pct < lim)) return false;
+    if (MENTOR_FILTER === 'NOREMARK' && m.remarks && m.remarks.length > 0) return false;
+    if (q && !m.rollNo.toLowerCase().includes(q) && !m.name.toLowerCase().includes(q) && !(m.yearSem || '').toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const cntEl = document.getElementById('mentor-count');
+  if (cntEl) cntEl.textContent = `Showing ${list.length} of ${MENTEES_LIST.length} mentee(s)`;
+  const box = document.getElementById('mentor-list');
+  if (!box) return;
+
+  if (!list.length) {
+    box.innerHTML = '<div style="font-size:0.82rem; color:var(--muted); text-align:center; padding:16px 6px;">No mentees yet. Tap <strong>+ Add</strong> or <strong>Import CSV</strong> to upload your 20–25 mentoring students.</div>';
+    return;
+  }
+
+  box.innerHTML = list.map(m => {
+    const att = attMap[m.rollNo];
+    const attBadge = (att && att.held > 0)
+      ? `<span class="band-pill band-${escAttr(att.band)}">${att.pct}% (${att.attended}/${att.held})</span>`
+      : '';
+    const lastRem = m.remarks && m.remarks.length ? m.remarks[0] : null;
+    const pNum = formatWaPhone(m.parentMobile);
+    const sNum = formatWaPhone(m.studentMobile);
+    const waText = encodeURIComponent(`Hello, this is regarding ${m.name} (${m.rollNo})${att && att.held > 0 ? ' — current attendance: ' + att.pct + '%' : ''}. - Mentor, VMTW`);
+
+    return `<div class="mentee-card">
+      <div class="mentee-top">
+        <div style="min-width:0;">
+          <div style="font-weight:800; font-size:0.88rem;">${escHtml(m.rollNo)} • ${escHtml(m.name)}</div>
+          <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">
+            ${escHtml([m.yearSem, m.branch, m.section ? 'Sec ' + m.section : ''].filter(Boolean).join(' • ') || 'Mentee')} ${attBadge}
+          </div>
+          <div style="font-size:0.73rem; color:var(--muted); margin-top:3px;">
+            Student: <strong>${escHtml(m.studentMobile || '—')}</strong> • Parent: <strong>${escHtml(m.parentMobile || '—')}</strong>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" data-roll="${escAttr(m.rollNo)}" onclick="openMenteeEditModal(this.dataset.roll)">Edit</button>
+      </div>
+      <div class="mentee-contacts">
+        ${m.parentMobile ? `<a class="m-act-btn" href="tel:${escAttr(m.parentMobile)}">📞 Call Parent</a><a class="m-act-btn wa" href="https://wa.me/${escAttr(pNum)}?text=${waText}" target="_blank" rel="noopener">💬 WA Parent</a><a class="m-act-btn sms" href="sms:${escAttr(m.parentMobile)}">✉️ SMS Parent</a>` : ''}
+        ${m.studentMobile ? `<a class="m-act-btn" href="tel:${escAttr(m.studentMobile)}">📞 Student</a><a class="m-act-btn wa" href="https://wa.me/${escAttr(sNum)}?text=${waText}" target="_blank" rel="noopener">💬 WA Student</a>` : ''}
+        <button type="button" class="m-act-btn" data-roll="${escAttr(m.rollNo)}" onclick="openMentorRemarksModal(this.dataset.roll)">📝 Remarks (${(m.remarks || []).length})</button>
+      </div>
+      ${lastRem ? `<div style="font-size:0.73rem; color:var(--muted); margin-top:6px; padding-top:5px; border-top:1px dashed var(--border);"><span class="m-tag">${escHtml(lastRem.tag)}</span> <strong>${escHtml(lastRem.date)}</strong>: ${escHtml(lastRem.note)}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function openMenteeEditModal(rollNo) {
+  const m = rollNo ? MENTEES_LIST.find(x => x.rollNo === rollNo) : null;
+  const html = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="font-size:0.95rem;">${m ? 'Edit Mentee: ' + escHtml(m.rollNo) : 'Add Mentee'}</strong>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeProfileModal()">✕</button>
+    </div>
+    <div class="grid-2" style="margin-bottom:8px;">
+      <div><label>Roll No</label><input type="text" id="mm-roll" value="${escAttr(m ? m.rollNo : '')}" ${m ? 'readonly' : ''} placeholder="23UP1A0401"></div>
+      <div><label>Year-Sem</label><input type="text" id="mm-ys" value="${escAttr(m ? m.yearSem : '')}" placeholder="e.g., IV-II"></div>
+    </div>
+    <div style="margin-bottom:8px;"><label>Full Name</label><input type="text" id="mm-name" value="${escAttr(m ? m.name : '')}" placeholder="Student full name"></div>
+    <div class="grid-2" style="margin-bottom:8px;">
+      <div><label>Branch</label><input type="text" id="mm-br" value="${escAttr(m ? m.branch : 'ECE')}"></div>
+      <div><label>Section</label><input type="text" id="mm-sec" value="${escAttr(m ? m.section : 'A')}"></div>
+    </div>
+    <div class="grid-2" style="margin-bottom:10px;">
+      <div><label>Student Mobile</label><input type="text" id="mm-smob" value="${escAttr(m ? m.studentMobile : '')}" placeholder="10-digit"></div>
+      <div><label>Parent Mobile</label><input type="text" id="mm-pmob" value="${escAttr(m ? m.parentMobile : '')}" placeholder="10-digit"></div>
+    </div>
+    <button type="button" class="btn btn-primary" onclick="saveMenteeFromModal()">Save Mentee</button>`;
+  document.getElementById('profile-modal-body').innerHTML = html;
+  document.getElementById('profile-modal').classList.remove('hidden');
+}
+
+function saveMenteeFromModal() {
+  const payload = {
+    rollNo: document.getElementById('mm-roll').value.trim().toUpperCase(),
+    name: document.getElementById('mm-name').value.trim(),
+    yearSem: document.getElementById('mm-ys').value.trim().toUpperCase(),
+    branch: document.getElementById('mm-br').value.trim().toUpperCase() || 'ECE',
+    section: document.getElementById('mm-sec').value.trim().toUpperCase(),
+    studentMobile: document.getElementById('mm-smob').value.replace(/\D/g, ''),
+    parentMobile: document.getElementById('mm-pmob').value.replace(/\D/g, ''),
+    status: 'Active'
+  };
+  if (!payload.rollNo || !payload.name) { showToast('Roll No and Name required', 'error'); return; }
+
+  const finishLocal = () => {
+    const idx = MENTEES_LIST.findIndex(x => x.rollNo === payload.rollNo);
+    if (idx >= 0) MENTEES_LIST[idx] = Object.assign({}, MENTEES_LIST[idx], payload);
+    else MENTEES_LIST.push(Object.assign({ remarks: [], lastRemarkDate: '' }, payload));
+    MENTEES_LIST.sort((a, b) => a.rollNo.localeCompare(b.rollNo));
+    saveLocalMentees(MENTEES_LIST);
+    closeProfileModal();
+    renderMenteesList();
+    showPopConfirm('Mentee Saved!', `${payload.rollNo} • ${payload.name}`);
+  };
+
+  if (!MENTOR_REMOTE_READY) { finishLocal(); return; }
+  setLoading(true);
+  google.script.run
+    .withSuccessHandler(res => {
+      setLoading(false);
+      if (res && res.data && res.data.mentees) { MENTEES_LIST = res.data.mentees; saveLocalMentees(MENTEES_LIST); }
+      closeProfileModal(); renderMenteesList();
+      showPopConfirm('Mentee Saved!', `${payload.rollNo} • ${payload.name}`);
+    })
+    .withFailureHandler(() => { setLoading(false); finishLocal(); })
+    .facultyCall(getSessionToken(), 'saveMentee', [payload]);
+}
+
+function openMentorRemarksModal(rollNo) {
+  const m = MENTEES_LIST.find(x => x.rollNo === rollNo);
+  if (!m) return;
+  const today = new Date().toISOString().slice(0, 10);
+  const remHtml = (m.remarks || []).map(r => `
+    <div style="padding:7px 9px; border-radius:9px; border:1px solid var(--border); background:var(--input-bg); margin-bottom:6px; display:flex; justify-content:space-between; gap:8px; align-items:flex-start;">
+      <div style="font-size:0.78rem;"><span class="m-tag">${escHtml(r.tag)}</span> <strong>${escHtml(r.date)}</strong><div style="margin-top:3px;">${escHtml(r.note)}</div></div>
+      <button type="button" style="border:none; background:transparent; color:var(--red); font-weight:900; cursor:pointer;" onclick="deleteMentorRemarkUI('${escAttr(m.rollNo)}','${escAttr(r.id)}')">✕</button>
+    </div>`).join('') || '<div style="font-size:0.78rem; color:var(--muted);">No remarks logged yet.</div>';
+
+  document.getElementById('profile-modal-body').innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <strong style="font-size:0.95rem;">Remarks: ${escHtml(m.rollNo)} (${escHtml(m.name)})</strong>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeProfileModal()">✕</button>
+    </div>
+    <div class="grid-2" style="margin-bottom:7px;">
+      <div><label>Date</label><input type="date" id="mr-date" value="${today}"></div>
+      <div><label>Category</label>
+        <select id="mr-tag"><option>Attendance</option><option>Parent Called</option><option>Academic</option><option>Personal</option></select>
+      </div>
+    </div>
+    <div style="margin-bottom:8px;"><label>Counselling Remark</label><textarea id="mr-note" rows="2" placeholder="e.g., Called father regarding 3-day absence; medical leave submitted."></textarea></div>
+    <button type="button" class="btn btn-primary" style="margin-bottom:12px;" onclick="addMentorRemarkUI('${escAttr(m.rollNo)}')">Add Remark</button>
+    <label>History (${(m.remarks || []).length})</label>
+    <div style="max-height:220px; overflow:auto;">${remHtml}</div>`;
+  document.getElementById('profile-modal').classList.remove('hidden');
+}
+
+function addMentorRemarkUI(rollNo) {
+  const payload = {
+    rollNo,
+    date: document.getElementById('mr-date').value || new Date().toISOString().slice(0, 10),
+    tag: document.getElementById('mr-tag').value,
+    note: document.getElementById('mr-note').value.trim()
+  };
+  if (!payload.note) { showToast('Enter a remark first', 'error'); return; }
+
+  const finishLocal = () => {
+    const m = MENTEES_LIST.find(x => x.rollNo === rollNo);
+    if (m) {
+      if (!m.remarks) m.remarks = [];
+      m.remarks.unshift({ id: 'MR_' + Date.now(), ...payload });
+      m.lastRemarkDate = payload.date;
+      saveLocalMentees(MENTEES_LIST);
+    }
+    renderMenteesList();
+    openMentorRemarksModal(rollNo);
+    showPopConfirm('Remark Logged!', `${rollNo} • ${payload.tag}`);
+  };
+
+  if (!MENTOR_REMOTE_READY) { finishLocal(); return; }
+  setLoading(true);
+  google.script.run
+    .withSuccessHandler(res => {
+      setLoading(false);
+      if (res && res.data && res.data.mentees) { MENTEES_LIST = res.data.mentees; saveLocalMentees(MENTEES_LIST); }
+      renderMenteesList();
+      openMentorRemarksModal(rollNo);
+      showPopConfirm('Remark Logged!', `${rollNo} • ${payload.tag}`);
+    })
+    .withFailureHandler(() => { setLoading(false); finishLocal(); })
+    .facultyCall(getSessionToken(), 'addMentorRemark', [payload]);
+}
+
+function deleteMentorRemarkUI(rollNo, remarkId) {
+  const finishLocal = () => {
+    const m = MENTEES_LIST.find(x => x.rollNo === rollNo);
+    if (m && m.remarks) {
+      m.remarks = m.remarks.filter(r => r.id !== remarkId);
+      m.lastRemarkDate = m.remarks.length ? m.remarks[0].date : '';
+      saveLocalMentees(MENTEES_LIST);
+    }
+    renderMenteesList();
+    openMentorRemarksModal(rollNo);
+    showToast('Remark deleted', 'info');
+  };
+  if (!MENTOR_REMOTE_READY) { finishLocal(); return; }
+  setLoading(true);
+  google.script.run
+    .withSuccessHandler(res => {
+      setLoading(false);
+      if (res && res.data && res.data.mentees) { MENTEES_LIST = res.data.mentees; saveLocalMentees(MENTEES_LIST); }
+      renderMenteesList();
+      openMentorRemarksModal(rollNo);
+      showToast('Remark deleted', 'info');
+    })
+    .withFailureHandler(() => { setLoading(false); finishLocal(); })
+    .facultyCall(getSessionToken(), 'deleteMentorRemark', [remarkId]);
+}
+
+function openMentorImportCsvModal() {
+  document.getElementById('profile-modal-body').innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <strong style="font-size:0.95rem;">Import Mentees CSV</strong>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeProfileModal()">✕</button>
+    </div>
+    <p style="font-size:0.78rem; color:var(--muted); margin:0 0 9px;">
+      Upload your 20–25 mentees from any year/section. Columns: <code>Roll_No</code>, <code>Name</code>, optional <code>Year_Sem</code>, <code>Branch</code>, <code>Section</code>, <code>Student_Mobile</code>, <code>Parent_Mobile</code>.
+    </p>
+    <input type="file" id="mm-csv-file" accept=".csv" style="margin-bottom:10px;">
+    <button type="button" class="btn btn-primary" onclick="runMentorCsvImport()">Upload Mentees CSV</button>`;
+  document.getElementById('profile-modal').classList.remove('hidden');
+}
+
+function runMentorCsvImport() {
+  const f = document.getElementById('mm-csv-file').files[0];
+  if (!f) { showToast('Choose a .csv file first', 'error'); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const csvText = String(reader.result || '');
+    const finishLocalParse = () => {
+      const lines = csvText.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) { showToast('Empty CSV', 'error'); return; }
+      const hdrs = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_'));
+      const fCol = arr => arr.map(k => hdrs.indexOf(k)).find(i => i >= 0);
+      const cR = fCol(['roll_no', 'rollno', 'roll', 'ht_no']), cN = fCol(['name', 'student_name']);
+      const cYs = fCol(['year_sem', 'year', 'ys']), cBr = fCol(['branch', 'dept']), cSec = fCol(['section', 'sec']);
+      const cSm = fCol(['student_mobile', 'student_phone']), cPm = fCol(['parent_mobile', 'parent_phone', 'mobile', 'phone']);
+      if (cR === undefined || cN === undefined) { showToast('CSV needs Roll_No and Name columns', 'error'); return; }
+      let count = 0;
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
+        const rn = (cols[cR] || '').toUpperCase(), nm = cols[cN] || '';
+        if (!rn || !nm) continue;
+        const obj = {
+          rollNo: rn, name: nm,
+          yearSem: cYs !== undefined ? (cols[cYs] || '').toUpperCase() : '',
+          branch: cBr !== undefined ? (cols[cBr] || 'ECE').toUpperCase() : 'ECE',
+          section: cSec !== undefined ? (cols[cSec] || '').toUpperCase() : '',
+          studentMobile: cSm !== undefined ? (cols[cSm] || '').replace(/\D/g, '') : '',
+          parentMobile: cPm !== undefined ? (cols[cPm] || '').replace(/\D/g, '') : '',
+          status: 'Active'
+        };
+        const ex = MENTEES_LIST.findIndex(x => x.rollNo === rn);
+        if (ex >= 0) MENTEES_LIST[ex] = Object.assign({}, MENTEES_LIST[ex], obj);
+        else MENTEES_LIST.push(Object.assign({ remarks: [], lastRemarkDate: '' }, obj));
+        count++;
+      }
+      MENTEES_LIST.sort((a, b) => a.rollNo.localeCompare(b.rollNo));
+      saveLocalMentees(MENTEES_LIST);
+      closeProfileModal(); renderMenteesList();
+      showPopConfirm('Mentees Imported!', `${count} mentee(s) loaded.`);
+    };
+
+    if (!MENTOR_REMOTE_READY) { finishLocalParse(); return; }
+    setLoading(true);
+    google.script.run
+      .withSuccessHandler(res => {
+        setLoading(false);
+        if (res && res.data && res.data.mentees) { MENTEES_LIST = res.data.mentees; saveLocalMentees(MENTEES_LIST); }
+        closeProfileModal(); renderMenteesList();
+        showPopConfirm('Mentees Imported!', `Added ${res.added}, Updated ${res.updated}.`);
+      })
+      .withFailureHandler(() => { setLoading(false); finishLocalParse(); })
+      .facultyCall(getSessionToken(), 'importMenteesCsv', [csvText]);
+  };
+  reader.readAsText(f);
+}
+
+function exportMentorReportCsv() {
+  if (!MENTEES_LIST.length) { showToast('No mentees to export', 'info'); return; }
+  const lines = ['Roll_No,Name,Year_Sem,Branch,Section,Student_Mobile,Parent_Mobile,Last_Remark_Date,Recent_Remarks'];
+  MENTEES_LIST.forEach(m => {
+    const remTxt = (m.remarks || []).map(r => `[${r.date} ${r.tag}] ${r.note}`).join(' | ').replace(/"/g, '""');
+    lines.push([m.rollNo, `"${m.name.replace(/"/g, '""')}"`, m.yearSem || '', m.branch || '', m.section || '', m.studentMobile || '', m.parentMobile || '', m.lastRemarkDate || '', `"${remTxt}"`].join(','));
+  });
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `VMTW_Mentor_Log_${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  showToast('Mentoring report CSV downloaded!', 'success');
+}
+
 </script>
 </body>
 </html>
