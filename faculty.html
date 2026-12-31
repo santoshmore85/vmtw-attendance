@@ -619,7 +619,7 @@
         <img id="hdr-logo" class="header-logo hidden" alt="Logo">
         <div style="min-width:0;">
           <div class="brand-title">Attendance</div>
-          <div class="brand-sub" id="hdr-sub">VMTW ECE • v13.1.0</div>
+          <div class="brand-sub" id="hdr-sub">VMTW ECE • v13.1.2</div>
         </div>
       </div>
       <div class="header-actions">
@@ -799,7 +799,7 @@
       <div id="daily-timetable-pane" class="glass-card hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <div class="section-head" style="margin:0;">My Timetable</div>
-          <button class="btn btn-outline btn-sm" onclick="switchTab('students')">Upload / Edit</button>
+          <button class="btn btn-outline btn-sm" onclick="switchTab('students'); const ttAcc=document.getElementById('acc-my-timetable'); if(ttAcc){ttAcc.open=true; ttAcc.scrollIntoView({behavior:'smooth'});}">Upload / Edit</button>
         </div>
         <div id="daily-tt-viewer"></div>
       </div>
@@ -919,20 +919,23 @@
 
     <!-- 7. SETUP (BULK OD, TIMETABLE, SUBJECTS, CSV, STUDENTS) -->
     <div id="screen-students" class="hidden no-print">
-      <div class="glass-card">
-        <div class="section-head">Bulk On-Duty (OD)</div>
+      <details class="settings-acc" open>
+        <summary><span class="acc-title">Bulk On-Duty (OD)</span></summary>
+        <div class="settings-acc-body">
         <div style="margin-bottom:8px;"><label>Subject Scope</label><select id="od-class"></select></div>
         <div class="grid-2">
           <div><label>Date</label><div class="date-wrap"><input type="date" id="od-date" onchange="syncDateDisplay('od-date')" onclick="openDatePicker(this)"><span class="date-disp" id="disp-od-date"></span></div></div>
           <div><label>Period(s)</label><input type="text" id="od-period" placeholder="P1-P6 or P3"></div>
+      </details>
         </div>
         <div style="margin-bottom:8px;"><label>Roll Numbers</label><textarea id="od-rolls" rows="2" placeholder="25UP1A0401, 25UP1A0405"></textarea></div>
         <div style="margin-bottom:8px;"><label>Reason</label><input type="text" id="od-reason" placeholder="NSS / Hackathon / Sports"></div>
         <button class="btn btn-primary" onclick="submitBulkOd()">Preview &amp; Apply Bulk OD</button>
       </div>
 
-      <div class="glass-card">
-        <div class="section-head">My Timetable</div>
+      <details class="settings-acc" id="acc-my-timetable">
+        <summary><span class="acc-title">My Timetable</span></summary>
+        <div class="settings-acc-body">
         <div id="tt-viewer" style="margin-bottom:10px;"></div>
         <div style="margin-bottom:8px;">
           <label>Upload Timetable CSV</label>
@@ -940,6 +943,7 @@
             <input type="file" id="tt-csv-file" accept=".csv">
             <button class="btn btn-outline btn-sm" style="flex-shrink:0;" onclick="handleTimetableCsv()">Import CSV</button>
           </div>
+      </details>
         </div>
         <div>
           <label>Or Timetable Photo</label>
@@ -950,11 +954,10 @@
         </div>
       </div>
 
-      <div class="glass-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <div class="section-head" style="margin:0;">Map Subjects</div>
-          <button class="btn btn-outline btn-sm hidden" id="btn-sub-cancel" onclick="resetSubjectForm()">Cancel Edit</button>
-        </div>
+      <details class="settings-acc" id="acc-map-subjects">
+        <summary><span class="acc-title">Map Subjects</span></summary>
+        <div class="settings-acc-body">
+          <div style="display:flex; justify-content:flex-end; margin-bottom:8px;"><button class="btn btn-outline btn-sm hidden" id="btn-sub-cancel" onclick="resetSubjectForm()">Cancel Edit</button></div>
         <input type="hidden" id="sub-id" value="">
         <div class="grid-2">
           <div><label>Subject Name</label><input type="text" id="sub-name" placeholder="e.g., NAS (I-II)"></div>
@@ -978,12 +981,15 @@
         </div>
         <div id="sub-list-wrap" style="margin-top:8px;"></div>
       </div>
+      </details>
 
-      <div class="glass-card">
-        <div class="section-head">Import / Export Students CSV</div>
+      <details class="settings-acc">
+        <summary><span class="acc-title">Import / Export Students CSV</span></summary>
+        <div class="settings-acc-body">
         <div class="grid-2">
           <div><label>Default Branch</label><select id="csv-branch"></select></div>
           <div><label>Default Year-Sem</label><select id="csv-ys"></select></div>
+      </details>
         </div>
         <div class="grid-2">
           <div><label>Default Section</label><select id="csv-sec"></select></div>
@@ -996,11 +1002,13 @@
         </div>
       </div>
 
-      <div class="glass-card">
-        <div class="section-head">Add / Search Students</div>
+      <details class="settings-acc">
+        <summary><span class="acc-title">Add / Search Students</span></summary>
+        <div class="settings-acc-body">
         <div class="grid-2">
           <div><label>Roll No</label><input type="text" id="st-roll" placeholder="25UP1A0401"></div>
           <div><label>Name</label><input type="text" id="st-name" placeholder="Full Name"></div>
+      </details>
         </div>
         <div class="grid-2">
           <div><label>Branch / Year-Sem</label><div style="display:flex; gap:6px;"><select id="st-branch"></select><select id="st-ys"></select></div></div>
