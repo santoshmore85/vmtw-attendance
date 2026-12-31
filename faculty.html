@@ -325,7 +325,7 @@
     }
     .date-wrap .date-disp {
       position: absolute; left: 10px; right: 32px; pointer-events: none;
-      font-size: 0.88rem; font-weight: 600; color: var(--text);
+      font-size: 0.88rem; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .date-wrap .date-disp.empty { color: var(--muted); font-weight: 500; }
@@ -357,9 +357,9 @@
     .period-btn {
       position: relative; padding: 8px 4px; border-radius: 11px; border: 1.5px solid var(--border);
       background: var(--input-bg); color: var(--text); text-align: center; cursor: pointer;
-      font-weight: 700; font-size: 0.84rem; user-select: none;
+      font-weight: 800; font-size: 0.88rem; font-variant-numeric: tabular-nums; user-select: none;
     }
-    .period-btn span.ptime { display: block; font-size: 0.63rem; font-weight: 500; color: var(--muted); margin-top: 2px; }
+    .period-btn span.ptime { display: block; font-size: 0.66rem; font-weight: 600; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
     .period-btn.selected { border-color: var(--primary); background: var(--primary); color: #fff; }
     .period-btn.selected span.ptime { color: rgba(255,255,255,0.85); }
     .period-btn.done { border-color: var(--green); }
@@ -415,7 +415,7 @@
     }
     .st-card.absent { border-color: var(--red); background: var(--red-bg); }
     .st-card.od { border-color: var(--blue); background: var(--blue-bg); }
-    .st-roll { font-weight: 800; font-size: 0.96rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .st-roll { font-weight: 800; font-size: 1.04rem; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .st-name { font-size: 0.67rem; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .st-status-tag { font-size: 0.56rem; font-weight: 800; margin-top: 2px; display: none; }
     .st-card.absent .st-status-tag { display: block; color: var(--red); }
@@ -698,7 +698,7 @@
         <img id="hdr-logo" class="header-logo hidden" alt="Logo">
         <div style="min-width:0;">
           <div class="brand-title">Attendance</div>
-          <div class="brand-sub" id="hdr-sub">VMTW ECE • v13.1.4</div>
+          <div class="brand-sub" id="hdr-sub">VMTW ECE • v13.1.5</div>
         </div>
       </div>
       <div class="header-actions">
@@ -756,15 +756,18 @@
     <!-- 2. ROLL CALL -->
     <div id="screen-rollcall" class="hidden no-print">
       <div class="glass-card" style="padding:11px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <div>
-            <div id="rc-title" style="font-weight:800; font-size:0.94rem;"></div>
-            <div id="rc-sub" style="font-size:0.74rem; color:var(--muted);"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <div style="min-width:0;">
+            <div id="rc-title" style="font-weight:800; font-size:0.95rem;"></div>
+            <div id="rc-sub" style="font-size:0.75rem; color:var(--muted); font-variant-numeric:tabular-nums;"></div>
           </div>
-          <button class="btn btn-outline btn-sm" onclick="backToSetup()">← Back</button>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-rc-search-tog" title="Search roll no. or name" onclick="toggleRcSearch()">🔍</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="backToSetup()">← Back</button>
+          </div>
         </div>
         <div id="edit-mode-banner" class="warn-banner hidden">Editing existing saved attendance entry.</div>
-        <div style="margin-bottom:8px;"><input type="text" id="rc-search" placeholder="Search roll no. or name..." oninput="renderRollGrid()"></div>
+        <div id="rc-search-wrap" class="hidden" style="margin-bottom:8px;"><input type="text" id="rc-search" placeholder="Search roll no. or name..." oninput="renderRollGrid()"></div>
         <div class="rc-toolbar">
           <button class="chip-toggle hidden" id="btn-copy-prev" onclick="copyPrevPeriod()">Copy Prev</button>
           <button class="chip-toggle" id="tog-names" onclick="toggleNames()">Names: ON</button>
@@ -2377,7 +2380,7 @@ function openRollCallUI() {
       STATE.makeupPool.map(s => `<option value="${escAttr(s.rollNo)}">${escHtml(shortRoll(s.rollNo))} - ${escHtml(formatShortName(s.name))} (${escHtml(s.batch)})</option>`).join('');
   } else muBox.classList.add('hidden');
 
-  updateToolbarUI(); renderRollGrid();
+  const sw = document.getElementById('rc-search-wrap'); if (sw) sw.classList.add('hidden'); const sb = document.getElementById('btn-rc-search-tog'); if (sb) sb.classList.remove('active'); updateToolbarUI(); renderRollGrid();
 }
 
 function copyPrevPeriod() {
@@ -4616,6 +4619,23 @@ function syncThemeControlsUI() {
   });
 }
 window.addEventListener('DOMContentLoaded', syncThemeControlsUI);
+
+
+function toggleRcSearch() {
+  const wrap = document.getElementById('rc-search-wrap');
+  const inp = document.getElementById('rc-search');
+  const btn = document.getElementById('btn-rc-search-tog');
+  if (!wrap) return;
+  const opening = wrap.classList.contains('hidden');
+  wrap.classList.toggle('hidden', !opening);
+  if (btn) btn.classList.toggle('active', opening);
+  if (opening) {
+    setTimeout(() => { if (inp) inp.focus(); }, 40);
+  } else if (inp && inp.value) {
+    inp.value = '';
+    renderRollGrid();
+  }
+}
 
 </script>
 </body>
