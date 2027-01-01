@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vmtw-sf-v13.1.7';
+const CACHE_NAME = 'vmtw-sf-v13.1.8';
 const ASSETS = ['./', './faculty.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', event => {
@@ -19,6 +19,18 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = event.request.url;
   if (url.includes('script.google.com') || url.includes('script.googleusercontent.com') || url.includes('/data/')) return;
+  if (url.endsWith('/icon.png') || url.endsWith('/manifest.json')) {
+    event.respondWith(
+      caches.match(event.request).then(cached => cached || fetch(event.request).then(res => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+        }
+        return res;
+      }))
+    );
+    return;
+  }
   event.respondWith(
     fetch(event.request)
       .then(res => {

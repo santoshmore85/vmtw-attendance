@@ -599,12 +599,17 @@
       .rc-grid-5 { grid-template-columns: repeat(8, minmax(0, 1fr)) !important; gap: 6px; }
     }
     @media (prefers-color-scheme: light) {
-      .st-card { border-width: 1.5px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06); }
-      .st-card:not(.absent):not(.od) { border-color: #16a34a; background: #dcfce7; }
-      .st-card.absent { border-color: #dc2626; background: #fee2e2; }
-      .st-card.od { border-color: #2563eb; background: #dbeafe; }
-      .glass-card { border-color: rgba(100, 116, 139, 0.34); }
+      :root:not([data-theme="dark"]) .st-card { border-width: 1.5px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06); }
+      :root:not([data-theme="dark"]) .st-card:not(.absent):not(.od) { border-color: #16a34a; background: #dcfce7; }
+      :root:not([data-theme="dark"]) .st-card.absent { border-color: #dc2626; background: #fee2e2; }
+      :root:not([data-theme="dark"]) .st-card.od { border-color: #2563eb; background: #dbeafe; }
+      :root:not([data-theme="dark"]) .glass-card { border-color: rgba(100, 116, 139, 0.34); }
     }
+    :root[data-theme="light"] .st-card { border-width: 1.5px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06); }
+    :root[data-theme="light"] .st-card:not(.absent):not(.od) { border-color: #16a34a; background: #dcfce7; }
+    :root[data-theme="light"] .st-card.absent { border-color: #dc2626; background: #fee2e2; }
+    :root[data-theme="light"] .st-card.od { border-color: #2563eb; background: #dbeafe; }
+    :root[data-theme="light"] .glass-card { border-color: rgba(100, 116, 139, 0.34); }
     .pop-overlay {
       position: fixed; inset: 0; z-index: 260; display: flex; align-items: center; justify-content: center;
       background: rgba(15, 23, 42, 0.44); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
@@ -748,7 +753,7 @@
         <img id="hdr-logo" class="header-logo hidden" alt="Logo">
         <div style="min-width:0;">
           <div class="brand-title">Attendance</div>
-          <div class="brand-sub" id="hdr-sub">VMTW ECE • v13.1.7</div>
+          <div class="brand-sub" id="hdr-sub">VMTW ECE • v13.1.8</div>
         </div>
       </div>
       <div class="header-actions">
@@ -2002,13 +2007,40 @@ window.addEventListener('DOMContentLoaded', () => {
     if (pinEl.value !== clean) pinEl.value = clean;
     if (clean.length === 4) unlockApp();
   });
+  // Instant 0ms logo & credit hydration from local cache (falls back to PWA-cached ./icon.png)
+  (function hydratePinBrandInstant() {
+    const pl = document.getElementById('pin-logo');
+    const pc = document.getElementById('pin-credit');
+    let cachedLogo = '', cachedCredit = '';
+    try {
+      const boot = JSON.parse(localStorage.getItem('vmtw_sf_boot_cache') || 'null');
+      if (boot) { cachedLogo = boot.logo || ''; cachedCredit = boot.creditLine || ''; }
+      if (!cachedLogo) {
+        const rc = getRosterCache();
+        if (rc) {
+          cachedLogo = rc.logo || '';
+          if (!cachedCredit && rc.settings && rc.settings.creditLine) cachedCredit = rc.settings.creditLine;
+        }
+      }
+    } catch (e) {}
+    if (pl) {
+      pl.src = cachedLogo || './icon.png';
+      pl.classList.remove('hidden');
+    }
+    if (pc && cachedCredit) pc.textContent = cachedCredit;
+  })();
+
   if (sessionStorage.getItem('att_unlocked') === '1' && getSessionToken()) {
     showApp();
   } else {
     google.script.run.withSuccessHandler(b => {
+      if (!b) return;
       if (b.logo) { const pl = document.getElementById('pin-logo'); pl.src = b.logo; pl.classList.remove('hidden'); }
       if (b.creditLine) document.getElementById('pin-credit').textContent = b.creditLine;
-    }).getLoginBootstrap();
+      try {
+        localStorage.setItem('vmtw_sf_boot_cache', JSON.stringify({ logo: b.logo || '', creditLine: b.creditLine || '' }));
+      } catch (e) {}
+    }).withFailureHandler(() => {}).getLoginBootstrap();
   }
 });
 
@@ -2111,6 +2143,12 @@ function showApp() {
 function applyLogo(logoUrl) {
   if (!logoUrl) return;
   ['hdr-logo', 'pin-logo'].forEach(id => { const el = document.getElementById(id); if (el) { el.src = logoUrl; el.classList.remove('hidden'); } });
+  try {
+    const prev = JSON.parse(localStorage.getItem('vmtw_sf_boot_cache') || '{}');
+    prev.logo = logoUrl;
+    if (CONFIG && CONFIG.settings && CONFIG.settings.creditLine) prev.creditLine = CONFIG.settings.creditLine;
+    localStorage.setItem('vmtw_sf_boot_cache', JSON.stringify(prev));
+  } catch (e) {}
 }
 
 function setLoading(flag) { document.getElementById('loader').classList.toggle('hidden', !flag); }
