@@ -522,7 +522,7 @@
 
     .credit-line { text-align: center; font-size: 0.72rem; color: var(--muted); margin-top: 10px; font-weight: 600; }
     .hidden { display: none !important; }
-    .pin-box { max-width: 340px; margin: clamp(28px, 22vh, 175px) auto 24px; text-align: center; }
+    .pin-box { max-width: 340px; margin: clamp(20px, 10vh, 88px) auto 24px; text-align: center; }
     /* Student Directory Cards & Photo Lightbox */
     .dir-card {
       display: flex; align-items: flex-start; gap: 10px;
@@ -693,6 +693,18 @@
       50% { box-shadow: 0 0 0 5px var(--pill-border), 0 8px 20px rgba(15, 23, 42, 0.14); }
     }
 
+
+    /* SF-v13.1.7: Floating Roll Call Pill & Period Pop-Out */
+    #screen-rollcall { padding-bottom: 24px; }
+    #screen-confirm { padding-bottom: 24px; }
+    .sticky-footer.floating-rc .footer-inner { max-width: 540px; padding: 7px 8px 7px 10px; }
+    @keyframes perPop {
+      0% { transform: scale(.93); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .period-btn.per-popping { animation: perPop .26s cubic-bezier(.2, .9, .2, 1) !important; }
+
   </style>
   <script>
     (function(){
@@ -707,6 +719,7 @@
 </head>
 <body>
 <div id="sf-pop-confirm" class="pop-overlay hidden" onclick="hidePopConfirm()"><div class="pop-card" onclick="event.stopPropagation(); hidePopConfirm();"><div class="pop-ico" id="sf-pop-ico">✓</div><div class="pop-title" id="sf-pop-title">Done!</div><div class="pop-sub" id="sf-pop-sub"></div></div></div>
+<div id="sf-login-pop" class="pop-overlay hidden"><div class="pop-card" style="max-width:240px; padding:20px 22px;"><div class="mini-spin" style="width:32px; height:32px; border-width:3.5px; margin-bottom:12px;"></div><div class="pop-title" style="margin-bottom:2px;">Logging in…</div><div class="pop-sub">Verifying PIN</div></div></div>
 <div class="toast-wrap no-print" id="toast-wrap"></div>
 
 <div class="container">
@@ -735,7 +748,7 @@
         <img id="hdr-logo" class="header-logo hidden" alt="Logo">
         <div style="min-width:0;">
           <div class="brand-title">Attendance</div>
-          <div class="brand-sub" id="hdr-sub">VMTW ECE • v13.1.6</div>
+          <div class="brand-sub" id="hdr-sub">VMTW ECE • v13.1.7</div>
         </div>
       </div>
       <div class="header-actions">
@@ -819,14 +832,14 @@
         </div>
         <div id="rc-grid" class="rc-grid-3"></div>
       </div>
-      <div class="sticky-footer">
+      <div class="sticky-footer floating-confirm floating-rc">
         <div class="footer-inner">
-          <div class="counts">
+          <div class="counts" style="padding-left:10px;">
             <span class="c-p">P: <span id="cnt-p">0</span></span>
             <span class="c-a">A: <span id="cnt-a">0</span></span>
             <span class="c-od hidden" id="cnt-od-wrap">OD: <span id="cnt-od">0</span></span>
           </div>
-          <button class="btn btn-primary btn-sm" style="padding:10px 18px;" onclick="openConfirm()">Review →</button>
+          <button class="btn btn-primary btn-sm" style="padding:10px 20px;" onclick="openConfirm()">Review →</button>
         </div>
       </div>
     </div>
@@ -2000,15 +2013,23 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 let PIN_CHECKING = false;
+function setLoginPop(show) {
+  const el = document.getElementById('sf-login-pop');
+  if (el) el.classList.toggle('hidden', !show);
+}
 function unlockApp() {
   if (PIN_CHECKING) return;
-  const pin = document.getElementById('pin-input').value;
+  const pinEl = document.getElementById('pin-input');
+  const pin = pinEl.value;
   if (!pin) return;
   PIN_CHECKING = true;
-  document.getElementById('pin-err').textContent = 'Checking…';
+  pinEl.blur();
+  document.getElementById('pin-err').textContent = '';
+  setLoginPop(true);
   google.script.run
     .withSuccessHandler(res => {
       PIN_CHECKING = false;
+      setLoginPop(false);
       const ok = res === true || (res && res.ok);
       if (ok) {
         if (res && res.token) setSessionToken(res.token);
@@ -2016,10 +2037,16 @@ function unlockApp() {
         document.getElementById('pin-err').textContent = '';
         showApp();
       } else {
+        pinEl.value = '';
         document.getElementById('pin-err').textContent = 'Incorrect PIN.';
+        if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
       }
     })
-    .withFailureHandler(err => { PIN_CHECKING = false; document.getElementById('pin-err').textContent = (err && err.message) || 'Error.'; })
+    .withFailureHandler(err => {
+      PIN_CHECKING = false;
+      setLoginPop(false);
+      document.getElementById('pin-err').textContent = (err && err.message) || 'Error.';
+    })
     .verifyPin(pin);
 }
 
@@ -2283,7 +2310,7 @@ function renderPeriods() {
     const isSel = STATE.selectedPeriods.includes(p.id);
     const isDone = STATE.submittedPeriods.includes(p.id);
     const isNow = activeNow === p.id;
-    return `<div class="period-btn ${isSel ? 'selected' : ''} ${isDone ? 'done' : ''} ${isNow ? 'has-now' : ''}" onclick="togglePeriod('${p.id}')">
+    return `<div id="pbtn-${p.id}" class="period-btn ${isSel ? 'selected' : ''} ${isDone ? 'done' : ''} ${isNow ? 'has-now' : ''}" onclick="togglePeriod('${p.id}')">
       ${isDone ? '<span class="done-badge">Done ✓</span>' : ''}${isNow ? '<span class="now-badge">Now</span>' : ''}${isSel ? '<span class="sel-check">✓</span>' : ''}
       ${p.id}<span class="ptime">${p.start}–${p.end}</span></div>`;
   }).join('');
@@ -2299,8 +2326,15 @@ function togglePeriod(pid) {
   const order = PERIODS.map(p => p.id);
   STATE.selectedPeriods.sort((a, b) => order.indexOf(a) - order.indexOf(b));
   syncHoursToPeriods();
-  if (navigator.vibrate) navigator.vibrate(12);
+  if (navigator.vibrate) navigator.vibrate(20);
   renderPeriods();
+  const pb = document.getElementById('pbtn-' + pid);
+  if (pb) {
+    pb.classList.remove('per-popping');
+    void pb.offsetWidth;
+    pb.classList.add('per-popping');
+    setTimeout(() => pb.classList.remove('per-popping'), 280);
+  }
 }
 
 function getPeriodLabel() {
@@ -2477,7 +2511,7 @@ function tapStudent(rollNo) {
   const cur = STATE.statuses[rollNo] || 'P';
   const next = STATE.odMode ? (cur === 'OD' ? 'P' : 'OD') : (cur === 'A' ? 'P' : 'A');
   STATE.statuses[rollNo] = next;
-  if (navigator.vibrate) navigator.vibrate(15);
+  if (navigator.vibrate) navigator.vibrate(next === 'A' ? [15, 30, 15] : 12);
 
   if (STATE.absOnly && next === 'P') {
     renderRollGrid();
