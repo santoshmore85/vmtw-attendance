@@ -743,7 +743,7 @@
         <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="saveGasApiUrl()">Save Server URL</button>
       </div>
     </details>
-    <div id="pin-credit" class="credit-line"></div>
+    <div id="pin-credit" class="credit-line">Built by Santosh More • ECE, VMTW</div>
   </div>
 
   <!-- MAIN SHELL -->
@@ -753,7 +753,7 @@
         <img id="hdr-logo" class="header-logo hidden" alt="Logo">
         <div style="min-width:0;">
           <div class="brand-title">Attendance</div>
-          <div class="brand-sub" id="hdr-sub">VMTW ECE • v13.1.8</div>
+          <div class="brand-sub" id="hdr-sub">VMTW ECE • v13.2.2</div>
         </div>
       </div>
       <div class="header-actions">
@@ -786,6 +786,7 @@
       <div class="section-head">Take Attendance</div>
       <div id="next-class-wrap" class="hidden" style="margin-bottom:9px;"></div>
       <div id="sunday-warn" class="warn-banner hidden">Heads up: Selected date is a Sunday.</div>
+      <div id="freeze-warn" class="warn-banner hidden" style="background:var(--red-bg); color:var(--red); border-color:var(--red);"></div>
       <div style="margin-bottom:9px;"><label>Subject / Class</label><select id="sel-class" onchange="onClassChange(true)"></select></div>
       <div class="grid-2">
         <div><label>Date</label><div class="date-wrap"><input type="date" id="sel-date" onchange="onDateChange(true)" onclick="openDatePicker(this)"><span class="date-disp" id="disp-sel-date"></span></div></div>
@@ -977,6 +978,25 @@
         </div>
         <div id="reg-batch-hint" class="hidden" style="font-size:0.74rem; color:var(--muted); margin-top:7px; text-align:center;"></div>
       </div>
+      <details class="settings-acc no-print" id="acc-spell-freeze">
+        <summary><span class="acc-title">🔒 Spell Freeze (Lock Exam-Branch Dates)</span></summary>
+        <div class="settings-acc-body">
+          <p style="font-size:0.76rem; color:var(--muted); margin:0 0 9px;">Lock a date range for a specific <strong>Year-Sem</strong> after submitting attendance to the exam branch. Blocks edits, deletes, undo &amp; OD for those dates until unfrozen.</p>
+          <div class="grid-2">
+            <div><label>Year-Sem</label><select id="sf-frz-ys"></select></div>
+            <div><label>Spell Label</label><input type="text" id="sf-frz-label" placeholder="e.g., Spell 1"></div>
+          </div>
+          <div class="grid-2">
+            <div><label>From Date</label><div class="date-wrap"><input type="date" id="sf-frz-start" onchange="syncDateDisplay('sf-frz-start')" onclick="openDatePicker(this)"><span class="date-disp empty" id="disp-sf-frz-start">DD/MM/YYYY</span></div></div>
+            <div><label>To Date</label><div class="date-wrap"><input type="date" id="sf-frz-end" onchange="syncDateDisplay('sf-frz-end')" onclick="openDatePicker(this)"><span class="date-disp empty" id="disp-sf-frz-end">DD/MM/YYYY</span></div></div>
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="copyRegDatesToFreeze()">Use Register Dates</button>
+            <button type="button" class="btn btn-red btn-sm" style="width:100%;" onclick="addFrozenSpellUI()">🔒 Freeze Spell</button>
+          </div>
+          <div id="sf-frz-list"></div>
+        </div>
+      </details>
       <div id="reg-output" class="reg-print-card hidden"></div>
       <div id="reg-topics-output" class="glass-card hidden no-print"></div>
     </div>
@@ -1253,7 +1273,6 @@
           <div><label>Detention Cutoff (%)</label><input type="number" id="cfg-det"></div>
           <div><label>Safe Cutoff (%)</label><input type="number" id="cfg-cond"></div>
         </div>
-        <div style="margin-bottom:10px;"><label>Footer Credit Line</label><input type="text" id="cfg-credit"></div>
         <div class="grid-2">
           <div><label>Branches (Dropdown)</label><input type="text" id="cfg-branches" placeholder="ECE, CSE, IT"></div>
           <div><label>Year-Sems (Dropdown)</label><input type="text" id="cfg-ysems" placeholder="I-I, I-II, II-I, II-II..."></div>
@@ -1285,7 +1304,7 @@
         <button class="btn btn-red" onclick="runArchiveUI()">Archive to Google Drive</button>
       </div>
       </details>
-      <div id="settings-credit" class="credit-line"></div>
+      <div id="settings-credit" class="credit-line">Built by Santosh More • ECE, VMTW</div>
     </div>
 
     <!-- 10. STANDALONE MENTOR MODULE (SF-v13.1.0) -->
@@ -1382,7 +1401,6 @@ function saveGasApiUrl() {
   showToast('Server URL saved on this device!', 'success');
   google.script.run.withSuccessHandler(b => {
     if (b && b.logo) { const pl = document.getElementById('pin-logo'); pl.src = b.logo; pl.classList.remove('hidden'); }
-    if (b && b.creditLine) document.getElementById('pin-credit').textContent = b.creditLine;
   }).withFailureHandler(() => {}).getLoginBootstrap();
 }
 
@@ -1507,7 +1525,7 @@ function setDateVal(id, val) {
 }
 
 function syncAllDateDisplays() {
-  ['sel-date', 'ds-date', 'reg-start', 'reg-end', 'st-join', 'od-date'].forEach(syncDateDisplay);
+  ['sel-date', 'ds-date', 'reg-start', 'reg-end', 'st-join', 'od-date', 'sf-frz-start', 'sf-frz-end'].forEach(syncDateDisplay);
 }
 
 function escHtml(val) {
@@ -2027,7 +2045,6 @@ window.addEventListener('DOMContentLoaded', () => {
       pl.src = cachedLogo || './icon.png';
       pl.classList.remove('hidden');
     }
-    if (pc && cachedCredit) pc.textContent = cachedCredit;
   })();
 
   if (sessionStorage.getItem('att_unlocked') === '1' && getSessionToken()) {
@@ -2036,7 +2053,6 @@ window.addEventListener('DOMContentLoaded', () => {
     google.script.run.withSuccessHandler(b => {
       if (!b) return;
       if (b.logo) { const pl = document.getElementById('pin-logo'); pl.src = b.logo; pl.classList.remove('hidden'); }
-      if (b.creditLine) document.getElementById('pin-credit').textContent = b.creditLine;
       try {
         localStorage.setItem('vmtw_sf_boot_cache', JSON.stringify({ logo: b.logo || '', creditLine: b.creditLine || '' }));
       } catch (e) {}
@@ -2260,6 +2276,10 @@ function onGenericClassChange(prefix) {
   const cls = getSelectedClass(prefix + '-class'); if (!cls) return;
   document.getElementById(prefix + '-branch').value = cls.branch;
   document.getElementById(prefix + '-section').innerHTML = cls.sections.map(s => `<option value="${escAttr(s)}">Sec ${escHtml(s)}</option>`).join('');
+  if (prefix === 'reg') {
+    const fys = document.getElementById('sf-frz-ys');
+    if (fys && cls.yearSem) fys.value = cls.yearSem;
+  }
   onGenericSectionChange(prefix);
 }
 function onGenericSectionChange(prefix) {
@@ -2330,6 +2350,23 @@ function refreshSubmittedBadges(forceServer) {
 function updateTakeContinueBtn() {
   const btn = document.getElementById('btn-take-continue');
   if (!btn) return;
+  const cls = getSelectedClass('sel-class');
+  const dt = document.getElementById('sel-date') ? document.getElementById('sel-date').value : '';
+  const frz = cls ? getFrozenSpellFor(dt, cls.yearSem) : null;
+  const warnEl = document.getElementById('freeze-warn');
+  if (warnEl) {
+    if (frz) {
+      warnEl.textContent = `🔒 Frozen (${frz.label} • ${frz.yearSem}: ${formatDateDMY(frz.start)} – ${formatDateDMY(frz.end)}). Unfreeze in Register tab for extraordinary edits.`;
+      warnEl.classList.remove('hidden');
+    } else {
+      warnEl.classList.add('hidden');
+    }
+  }
+  if (frz) {
+    btn.textContent = `🔒 Frozen (${frz.label})`;
+    btn.style.opacity = '0.62';
+    return;
+  }
   const list = STATE.selectedPeriods || [];
   if (!list.length) {
     btn.textContent = 'Select Period(s) to Continue';
@@ -2399,6 +2436,7 @@ function startRollCall(overrideParams) {
   const maxToday = clientToday > CONFIG.today ? clientToday : CONFIG.today;
   if (params.date > maxToday) { showModal('Invalid Date', 'Future dates are not allowed.'); return; }
   if (!params.period) { showModal('Select Period', 'Please select at least one period.'); return; }
+  if (blockIfFrozen(params.date, cls.yearSem, 'mark or edit attendance')) return;
 
   const cache = getRosterCache();
   const hasRoster = Boolean((CONFIG && CONFIG.rosterCache && CONFIG.rosterCache.length) || (cache && cache.rosterCache && cache.rosterCache.length));
@@ -2692,6 +2730,8 @@ function copySummary() {
 }
 
 function commitSave(forceOverwrite) {
+  const _cls = (CONFIG && CONFIG.classes || []).find(c => c.id === (STATE.params && STATE.params.classId));
+  if (_cls && STATE.params && blockIfFrozen(STATE.params.date, _cls.yearSem, 'submit attendance')) return;
   const btn = document.getElementById('btn-save-sheet');
   const payload = {
     ...STATE.params, hours: Number(document.getElementById('sel-hours').value),
@@ -2736,6 +2776,8 @@ function commitSave(forceOverwrite) {
 
 function deleteCurrentEntry() {
   if (!STATE.existingSessionKey) return;
+  const _cls = (CONFIG && CONFIG.classes || []).find(c => c.id === (STATE.params && STATE.params.classId));
+  if (_cls && STATE.params && blockIfFrozen(STATE.params.date, _cls.yearSem, 'delete attendance')) return;
   confirmTypeModal(
     'Delete Saved Entry?',
     'This removes the saved attendance entry (you can still Undo in the Daily tab). Type DELETE below to confirm.',
@@ -2853,6 +2895,8 @@ function editSessionFromDaily() {
   const data = STATE.dailyData;
   const p = STATE.dailyParams;
   if (!data || !data.sessions.length || !p) return;
+  const _cls = (CONFIG && CONFIG.classes || []).find(c => c.id === p.classId);
+  if (_cls && blockIfFrozen(data.date, _cls.yearSem, 'edit attendance')) return;
   const s = data.sessions[STATE.dailyActiveIdx] || data.sessions[0];
   const targetBatch = (s.batch && s.batch !== 'undefined') ? s.batch : (p.batch || 'ALL');
   switchTab('take');
@@ -2985,6 +3029,10 @@ function copyDailyAbsentees() {
 }
 
 function deleteFromDaily(sessionKey, period) {
+  if (STATE.dailyData && STATE.dailyParams) {
+    const _cls = (CONFIG && CONFIG.classes || []).find(c => c.id === STATE.dailyParams.classId);
+    if (_cls && blockIfFrozen(STATE.dailyData.date, _cls.yearSem, 'delete attendance')) return;
+  }
   confirmTypeModal(
     'Delete Period Attendance?',
     `This will remove saved attendance for ${period}. Type DELETE below to confirm (you can still Undo if needed).`,
@@ -3219,6 +3267,10 @@ function renderRecentSessions() {
 }
 
 function editSessionFromReport(date, period, sessionBatch) {
+  if (STATE.reportParams) {
+    const _cls = (CONFIG && CONFIG.classes || []).find(c => c.id === STATE.reportParams.classId);
+    if (_cls && blockIfFrozen(date, _cls.yearSem, 'edit attendance')) return;
+  }
   switchTab('take');
   const targetBatch = (sessionBatch && sessionBatch !== 'undefined') ? sessionBatch : (STATE.reportParams.batch || 'ALL');
   document.getElementById('sel-class').value = STATE.reportParams.classId; onClassChange();
@@ -3243,6 +3295,11 @@ function editSessionFromReport(date, period, sessionBatch) {
 }
 
 function deleteFromReport(sessionKey) {
+  if (STATE.reportData && STATE.reportParams) {
+    const _s = (STATE.reportData.recentSessions || []).find(x => x.sessionKey === sessionKey);
+    const _cls = (CONFIG && CONFIG.classes || []).find(c => c.id === STATE.reportParams.classId);
+    if (_s && _cls && blockIfFrozen(_s.date, _cls.yearSem, 'delete attendance')) return;
+  }
   confirmTypeModal(
     'Delete Session?',
     'This will delete this attendance session and rebuild the register. Type DELETE below to confirm.',
@@ -3792,7 +3849,7 @@ function populateMasterDropdowns() {
   const btHtml = '<option value="">None / Blank</option>' + batches.map(x => `<option value="${escAttr(x)}">${escHtml(x)}</option>`).join('');
 
   ['sub-branch', 'csv-branch', 'st-branch'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = brHtml; });
-  ['sub-ys', 'csv-ys', 'st-ys'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ysHtml; });
+  ['sub-ys', 'csv-ys', 'st-ys', 'sf-frz-ys'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ysHtml; });
   ['csv-sec', 'st-sec'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = secHtml; });
   ['csv-batch', 'st-batch'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = btHtml; });
 
@@ -4014,6 +4071,17 @@ function submitBulkOd() {
     rollNumbers: document.getElementById('od-rolls').value,
     reason: document.getElementById('od-reason').value
   };
+  if (payload.classId && payload.classId !== 'ALL') {
+    const _cls = (CONFIG && CONFIG.classes || []).find(c => c.id === payload.classId);
+    if (_cls && blockIfFrozen(payload.date, _cls.yearSem, 'apply Bulk OD')) return;
+  } else {
+    const _frzList = (FROZEN_SPELLS || []).filter(f => payload.date >= f.start && payload.date <= f.end);
+    if (_frzList.length) {
+      const yrs = _frzList.map(f => `${f.yearSem} (${f.label})`).join(', ');
+      showModal('Frozen Spell Detected', `Cannot apply college-wide Bulk OD on ${formatDateDMY(payload.date)} because these Year-Sem(s) are frozen: ${yrs}.\n\nSelect a non-frozen subject or unfreeze in Register.`);
+      return;
+    }
+  }
   setLoading(true);
   google.script.run.withSuccessHandler(prev => {
     setLoading(false);
@@ -4049,12 +4117,10 @@ function populateSettingsForm() {
   document.getElementById('cfg-pin').value = '';
   document.getElementById('cfg-det').value = s.detentionLimit;
   document.getElementById('cfg-cond').value = s.condonationLimit;
-  document.getElementById('cfg-credit').value = s.creditLine || '';
   document.getElementById('cfg-branches').value = s.masterBranches || 'ECE, CSE, IT, CSM, CSD';
   document.getElementById('cfg-ysems').value = s.masterYearSems || 'I-I, I-II, II-I, II-II, III-I, III-II, IV-I, IV-II';
   document.getElementById('cfg-sections').value = s.masterSections || 'A, B, C, D';
   document.getElementById('cfg-batches').value = s.masterBatches || 'A1, A2, B1, B2, C1, C2';
-  document.getElementById('settings-credit').textContent = s.creditLine || '';
 
   const emailEl = document.getElementById('cfg-backup-email');
   if (emailEl) {
@@ -4126,7 +4192,6 @@ function saveSettingsUI() {
     collegeName: document.getElementById('cfg-college').value, deptName: document.getElementById('cfg-dept').value,
     academicYear: document.getElementById('cfg-ay').value,
     detentionLimit: document.getElementById('cfg-det').value, condonationLimit: document.getElementById('cfg-cond').value,
-    creditLine: document.getElementById('cfg-credit').value,
     masterBranches: document.getElementById('cfg-branches').value,
     masterYearSems: document.getElementById('cfg-ysems').value,
     masterSections: document.getElementById('cfg-sections').value,
@@ -4288,6 +4353,7 @@ function switchTab(tab, fromPop) {
   if (tab === 'directory') loadDirectory(false);
   if (tab === 'mentor') loadMenteesUI(false);
   if (tab === 'settings') sfRenderPeriodsEditor();
+  if (tab === 'register') { renderFrozenSpellsList(); const rc = getSelectedClass('reg-class'); const fys = document.getElementById('sf-frz-ys'); if (rc && fys && rc.yearSem) fys.value = rc.yearSem; }
   if (!fromPop && tab !== 'take') pushNavState(tab);
 }
 
@@ -4761,6 +4827,127 @@ function toggleRcSearch() {
     renderRollGrid();
   }
 }
+
+
+/* ==================== SF-v13.2.0: YEAR-SEM SPELL FREEZE ==================== */
+const FROZEN_SPELLS_KEY = 'vmtw_sf_frozen_spells_v1';
+let FROZEN_SPELLS = [];
+
+function loadLocalFrozenSpells() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(FROZEN_SPELLS_KEY) || '[]');
+    FROZEN_SPELLS = Array.isArray(arr) ? arr : [];
+  } catch (e) { FROZEN_SPELLS = []; }
+}
+function saveLocalFrozenSpells() {
+  try { localStorage.setItem(FROZEN_SPELLS_KEY, JSON.stringify(FROZEN_SPELLS || [])); } catch (e) {}
+}
+function syncFrozenSpellsFromServer() {
+  loadLocalFrozenSpells();
+  renderFrozenSpellsList();
+  if (!navigator.onLine || !getSessionToken()) return;
+  try {
+    google.script.run
+      .withSuccessHandler(res => {
+        if (res && Array.isArray(res.spells)) {
+          FROZEN_SPELLS = res.spells;
+          saveLocalFrozenSpells();
+          renderFrozenSpellsList();
+          updateTakeContinueBtn();
+        }
+      })
+      .withFailureHandler(() => {})
+      .facultyCall(getSessionToken(), 'getFrozenSpells', []);
+  } catch (e) {}
+}
+function persistFrozenSpellsToServer(onDone) {
+  saveLocalFrozenSpells();
+  renderFrozenSpellsList();
+  updateTakeContinueBtn();
+  if (!navigator.onLine || !getSessionToken()) {
+    if (onDone) onDone(false);
+    return;
+  }
+  google.script.run
+    .withSuccessHandler(() => { if (onDone) onDone(true); })
+    .withFailureHandler(() => { if (onDone) onDone(false); })
+    .facultyCall(getSessionToken(), 'saveFrozenSpells', [FROZEN_SPELLS]);
+}
+function getFrozenSpellFor(dateIso, yearSem) {
+  const d = String(dateIso || '').trim();
+  const ys = String(yearSem || '').trim().toUpperCase();
+  if (!d || !ys || !FROZEN_SPELLS.length) return null;
+  return FROZEN_SPELLS.find(f =>
+    String(f.yearSem || '').toUpperCase() === ys &&
+    d >= String(f.start || '') &&
+    d <= String(f.end || '')
+  ) || null;
+}
+function blockIfFrozen(dateIso, yearSem, actionLabel) {
+  const frz = getFrozenSpellFor(dateIso, yearSem);
+  if (!frz) return false;
+  showModal(
+    '🔒 Spell Frozen',
+    `Cannot ${actionLabel || 'modify attendance'} on ${formatDateDMY(dateIso)} for ${frz.yearSem}.\n\nLocked under "${frz.label}" (${formatDateDMY(frz.start)} – ${formatDateDMY(frz.end)}).\n\nFor extraordinary cases, go to Register → Spell Freeze and type UNFREEZE.`
+  );
+  return true;
+}
+function copyRegDatesToFreeze() {
+  const s = document.getElementById('reg-start').value;
+  const e = document.getElementById('reg-end').value;
+  if (!s || !e) { showToast('Set From & To dates in Register first', 'error'); return; }
+  setDateVal('sf-frz-start', s);
+  setDateVal('sf-frz-end', e);
+  showToast('Copied Register dates', 'success');
+}
+function addFrozenSpellUI() {
+  const ys = String((document.getElementById('sf-frz-ys') && document.getElementById('sf-frz-ys').value) || '').trim().toUpperCase();
+  const label = String((document.getElementById('sf-frz-label') && document.getElementById('sf-frz-label').value) || '').trim() || 'Spell';
+  const start = document.getElementById('sf-frz-start').value;
+  const end = document.getElementById('sf-frz-end').value;
+  if (!ys || !start || !end) { showToast('Select Year-Sem, From Date & To Date', 'error'); return; }
+  if (start > end) { showToast('From Date must be before To Date', 'error'); return; }
+  const id = 'FRZ_' + Date.now();
+  FROZEN_SPELLS.unshift({ id, yearSem: ys, label, start, end, createdAt: new Date().toISOString() });
+  persistFrozenSpellsToServer(synced => {
+    document.getElementById('sf-frz-label').value = '';
+    showPopConfirm('Spell Frozen!', `${ys} • ${label} (${formatDateDMY(start)} – ${formatDateDMY(end)})`, '🔒');
+  });
+}
+function unfreezeSpellUI(id) {
+  const f = FROZEN_SPELLS.find(x => x.id === id);
+  if (!f) return;
+  confirmTypeModal(
+    'Unfreeze Spell?',
+    `Unlock "${f.label}" for ${f.yearSem} (${formatDateDMY(f.start)} – ${formatDateDMY(f.end)}) for extraordinary edits.\n\nType UNFREEZE below to confirm.`,
+    'UNFREEZE',
+    () => {
+      FROZEN_SPELLS = FROZEN_SPELLS.filter(x => x.id !== id);
+      persistFrozenSpellsToServer(() => {
+        showPopConfirm('Spell Unfrozen', `${f.yearSem} • ${f.label} is now editable.`, '🔓');
+      });
+    },
+    'Unfreeze'
+  );
+}
+function renderFrozenSpellsList() {
+  const el = document.getElementById('sf-frz-list');
+  if (!el) return;
+  if (!FROZEN_SPELLS.length) {
+    el.innerHTML = '<div style="font-size:0.76rem; color:var(--muted); text-align:center; padding:6px 0;">No spells frozen yet.</div>';
+    return;
+  }
+  el.innerHTML = FROZEN_SPELLS.map(f => `
+    <div class="report-row" style="padding:7px 0;">
+      <div style="font-size:0.78rem; min-width:0;">
+        <strong>🔒 ${escHtml(f.yearSem)} • ${escHtml(f.label)}</strong>
+        <div style="color:var(--muted); font-variant-numeric:tabular-nums;">${escHtml(formatDateDMY(f.start))} – ${escHtml(formatDateDMY(f.end))}</div>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" data-id="${escAttr(f.id)}" onclick="unfreezeSpellUI(this.dataset.id)">Unfreeze</button>
+    </div>`).join('');
+}
+loadLocalFrozenSpells();
+window.addEventListener('DOMContentLoaded', () => { setTimeout(syncFrozenSpellsFromServer, 600); });
 
 </script>
 </body>
