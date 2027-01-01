@@ -113,14 +113,23 @@
       --pill-bg: rgba(51, 65, 85, 0.13);
       --pill-border: rgba(51, 65, 85, 0.34);
     }
+    :root[data-accent="plum"] {
+      --primary: #7c1d5f;
+      --primary-grad: linear-gradient(135deg, #7c1d5f, #9d174d);
+      --accent-text: #831843;
+      --pill-bg: rgba(124, 29, 95, 0.13);
+      --pill-border: rgba(124, 29, 95, 0.34);
+    }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"])[data-accent="ocean"] { --accent-text: #7dd3fc; --pill-bg: rgba(56, 189, 248, 0.22); --pill-border: rgba(56, 189, 248, 0.45); }
       :root:not([data-theme="light"])[data-accent="emerald"] { --accent-text: #6ee7b7; --pill-bg: rgba(16, 185, 129, 0.22); --pill-border: rgba(16, 185, 129, 0.45); }
       :root:not([data-theme="light"])[data-accent="slate"] { --primary: #475569; --primary-grad: linear-gradient(135deg, #475569, #64748b); --accent-text: #e2e8f0; --pill-bg: rgba(148, 163, 184, 0.22); --pill-border: rgba(148, 163, 184, 0.45); }
+      :root:not([data-theme="light"])[data-accent="plum"] { --primary: #9d174d; --primary-grad: linear-gradient(135deg, #831843, #be185d); --accent-text: #f9a8d4; --pill-bg: rgba(244, 114, 182, 0.22); --pill-border: rgba(244, 114, 182, 0.45); }
     }
     :root[data-theme="dark"][data-accent="ocean"] { --accent-text: #7dd3fc; --pill-bg: rgba(56, 189, 248, 0.22); --pill-border: rgba(56, 189, 248, 0.45); }
     :root[data-theme="dark"][data-accent="emerald"] { --accent-text: #6ee7b7; --pill-bg: rgba(16, 185, 129, 0.22); --pill-border: rgba(16, 185, 129, 0.45); }
     :root[data-theme="dark"][data-accent="slate"] { --primary: #475569; --primary-grad: linear-gradient(135deg, #475569, #64748b); --accent-text: #e2e8f0; --pill-bg: rgba(148, 163, 184, 0.22); --pill-border: rgba(148, 163, 184, 0.45); }
+    :root[data-theme="dark"][data-accent="plum"] { --primary: #9d174d; --primary-grad: linear-gradient(135deg, #831843, #be185d); --accent-text: #f9a8d4; --pill-bg: rgba(244, 114, 182, 0.22); --pill-border: rgba(244, 114, 182, 0.45); }
 
     .accent-dots { display: flex; gap: 10px; align-items: center; margin-top: 6px; }
     .accent-dot {
@@ -513,7 +522,7 @@
 
     .credit-line { text-align: center; font-size: 0.72rem; color: var(--muted); margin-top: 10px; font-weight: 600; }
     .hidden { display: none !important; }
-    .pin-box { max-width: 320px; margin: 48px auto; text-align: center; }
+    .pin-box { max-width: 340px; margin: clamp(28px, 22vh, 175px) auto 24px; text-align: center; }
     /* Student Directory Cards & Photo Lightbox */
     .dir-card {
       display: flex; align-items: flex-start; gap: 10px;
@@ -656,6 +665,34 @@
     .settings-acc[open] > summary { border-bottom: 1px solid var(--border); }
     .settings-acc-body { padding: 12px 14px 14px; }
 
+
+    /* SF-v13.1.6: Floating Confirm Pill & Auto-Fill Subtle Halo/Pulse */
+    .sticky-footer.floating-confirm {
+      background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none;
+      border-top: none; padding: 0 14px calc(24px + env(safe-area-inset-bottom));
+      pointer-events: none;
+    }
+    .sticky-footer.floating-confirm .footer-inner {
+      pointer-events: auto; max-width: 520px;
+      background: var(--nav-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border); border-radius: 999px;
+      padding: 7px 8px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.24);
+    }
+    .sticky-footer.floating-confirm .btn { border-radius: 999px; }
+    .next-class-card {
+      border-color: var(--pill-border);
+      background: linear-gradient(135deg, var(--pill-bg), transparent);
+      box-shadow: 0 0 0 3px var(--pill-bg), 0 6px 16px rgba(15, 23, 42, 0.08);
+      transition: transform .16s ease, box-shadow .2s ease;
+    }
+    .next-class-card.is-live {
+      animation: nccBreathe 2.8s ease-in-out infinite;
+    }
+    @keyframes nccBreathe {
+      0%, 100% { box-shadow: 0 0 0 2px var(--pill-bg), 0 6px 16px rgba(15, 23, 42, 0.08); }
+      50% { box-shadow: 0 0 0 5px var(--pill-border), 0 8px 20px rgba(15, 23, 42, 0.14); }
+    }
+
   </style>
   <script>
     (function(){
@@ -698,7 +735,7 @@
         <img id="hdr-logo" class="header-logo hidden" alt="Logo">
         <div style="min-width:0;">
           <div class="brand-title">Attendance</div>
-          <div class="brand-sub" id="hdr-sub">VMTW ECE • v13.1.5</div>
+          <div class="brand-sub" id="hdr-sub">VMTW ECE • v13.1.6</div>
         </div>
       </div>
       <div class="header-actions">
@@ -814,7 +851,7 @@
         </div>
         <div id="cf-abs-list-wrap" style="margin-top:10px;"></div>
       </div>
-      <div class="sticky-footer">
+      <div class="sticky-footer floating-confirm">
         <div class="footer-inner">
           <button class="btn btn-red btn-sm hidden" id="btn-delete-entry" onclick="deleteCurrentEntry()">Delete</button>
           <button class="btn btn-primary" id="btn-save-sheet" onclick="commitSave()">Submit Attendance</button>
@@ -1123,6 +1160,7 @@
             <button type="button" class="accent-dot" id="acc-ocean" style="background:#0284c7;" title="Ocean Blue" onclick="setAppAccent('ocean')"></button>
             <button type="button" class="accent-dot" id="acc-emerald" style="background:#059669;" title="Emerald" onclick="setAppAccent('emerald')"></button>
             <button type="button" class="accent-dot" id="acc-slate" style="background:#334155;" title="Slate" onclick="setAppAccent('slate')"></button>
+            <button type="button" class="accent-dot" id="acc-plum" style="background:#7c1d5f;" title="Vignan Plum" onclick="setAppAccent('plum')"></button>
           </div>
         </div>
       </details>
@@ -1944,7 +1982,13 @@ window.addEventListener('popstate', () => {
 /* ==================== BOOTSTRAP & AUTH ==================== */
 
 window.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('pin-input').addEventListener('keyup', e => { if (e.key === 'Enter') unlockApp(); });
+  const pinEl = document.getElementById('pin-input');
+  pinEl.addEventListener('keyup', e => { if (e.key === 'Enter') unlockApp(); });
+  pinEl.addEventListener('input', () => {
+    const clean = pinEl.value.replace(/\D/g, '').slice(0, 4);
+    if (pinEl.value !== clean) pinEl.value = clean;
+    if (clean.length === 4) unlockApp();
+  });
   if (sessionStorage.getItem('att_unlocked') === '1' && getSessionToken()) {
     showApp();
   } else {
@@ -1955,11 +1999,16 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+let PIN_CHECKING = false;
 function unlockApp() {
+  if (PIN_CHECKING) return;
   const pin = document.getElementById('pin-input').value;
+  if (!pin) return;
+  PIN_CHECKING = true;
   document.getElementById('pin-err').textContent = 'Checking…';
   google.script.run
     .withSuccessHandler(res => {
+      PIN_CHECKING = false;
       const ok = res === true || (res && res.ok);
       if (ok) {
         if (res && res.token) setSessionToken(res.token);
@@ -1970,7 +2019,7 @@ function unlockApp() {
         document.getElementById('pin-err').textContent = 'Incorrect PIN.';
       }
     })
-    .withFailureHandler(err => { document.getElementById('pin-err').textContent = (err && err.message) || 'Error.'; })
+    .withFailureHandler(err => { PIN_CHECKING = false; document.getElementById('pin-err').textContent = (err && err.message) || 'Error.'; })
     .verifyPin(pin);
 }
 
@@ -3508,7 +3557,7 @@ function renderNextClassChip() {
       r.period ? `<span class="ncc-pill">${escHtml(r.period)}</span>` : ''
     ].filter(Boolean).join('');
     const metaTxt = [r.time, r.room].filter(Boolean).map(escHtml).join(' • ') || 'Scheduled today';
-    return `<button type="button" class="next-class-card" style="${idx > 0 ? 'margin-top:7px;' : ''}" onclick="applyTimetableSlot(${idx})">
+    return `<button type="button" id="ncc-card-${idx}" class="next-class-card ${isNow ? 'is-live' : ''}" style="${idx > 0 ? 'margin-top:7px;' : ''}" onclick="applyTimetableSlot(${idx})">
       <div class="ncc-top">
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-width:0;">
           <span class="ncc-title">${escHtml(r.subject)}</span>
@@ -3601,7 +3650,11 @@ function applyTimetableSlot(idx, silent) {
     syncHoursToPeriods();
   }
   refreshSubmittedBadges();
-  if (!silent) showToast(`Selected ${slot.subject} Sec ${slot.section}${slot.batch ? ' ' + slot.batch : ''} (${slot.period})`, 'success');
+  if (!silent) {
+    const card = document.getElementById('ncc-card-' + idx);
+    if (card) { card.classList.remove('popping'); void card.offsetWidth; card.classList.add('popping'); setTimeout(() => card.classList.remove('popping'), 340); }
+    showToast(`Selected ${slot.subject} Sec ${slot.section}${slot.batch ? ' ' + slot.batch : ''} (${slot.period})`, 'success');
+  }
 }
 
 function renderAllTimetableViews(data) {
@@ -4600,7 +4653,7 @@ function setAppTheme(mode) {
   syncThemeControlsUI();
 }
 function setAppAccent(acc) {
-  const a = ['indigo', 'ocean', 'emerald', 'slate'].includes(acc) ? acc : 'indigo';
+  const a = ['indigo', 'ocean', 'emerald', 'slate', 'plum'].includes(acc) ? acc : 'indigo';
   localStorage.setItem('vmtw_sf_accent', a);
   if (a === 'indigo') document.documentElement.removeAttribute('data-accent');
   else document.documentElement.setAttribute('data-accent', a);
@@ -4613,7 +4666,7 @@ function syncThemeControlsUI() {
     if (b) b.classList.toggle('active', k === m);
   });
   const a = localStorage.getItem('vmtw_sf_accent') || 'indigo';
-  ['indigo', 'ocean', 'emerald', 'slate'].forEach(k => {
+  ['indigo', 'ocean', 'emerald', 'slate', 'plum'].forEach(k => {
     const d = document.getElementById('acc-' + k);
     if (d) { d.classList.toggle('active', k === a); d.textContent = (k === a) ? '✓' : ''; }
   });

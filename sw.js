@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vmtw-sf-v13.1.5';
+const CACHE_NAME = 'vmtw-sf-v13.1.6';
 const ASSETS = ['./', './faculty.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', event => {
