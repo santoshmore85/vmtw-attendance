@@ -730,7 +730,7 @@
 <div class="container">
   <!-- PIN GATE -->
   <div id="screen-pin" class="glass-card pin-box no-print">
-    <img id="pin-logo" class="pin-logo hidden" alt="Logo">
+    <img id="pin-logo" class="pin-logo" src="./icon.png" alt="Logo">
     <h2 style="margin:0 0 4px;">Faculty Attendance</h2>
     <p id="pin-college" style="margin:0 0 14px; font-size:0.78rem; color:var(--muted);">Enter 4-digit PIN to unlock</p>
     <input type="password" id="pin-input" maxlength="4" inputmode="numeric" placeholder="••••" style="text-align:center; font-size:1.4rem; letter-spacing:0.4em; margin-bottom:12px;">
@@ -750,10 +750,10 @@
   <div id="app-shell" class="hidden">
     <div class="app-header no-print">
       <div class="header-left">
-        <img id="hdr-logo" class="header-logo hidden" alt="Logo">
+        <img id="hdr-logo" class="header-logo" src="./icon.png" alt="Logo">
         <div style="min-width:0;">
           <div class="brand-title">Attendance</div>
-          <div class="brand-sub" id="hdr-sub">VMTW ECE • v13.2.2</div>
+          <div class="brand-sub" id="hdr-sub">VMTW ECE • v13.3.3</div>
         </div>
       </div>
       <div class="header-actions">
@@ -769,8 +769,11 @@
     </div>
 
     <div id="sync-banner" class="warn-banner hidden no-print" style="background:var(--blue-bg); color:var(--blue); border-color:var(--blue); display:flex; justify-content:space-between; align-items:center; gap:8px;">
-      <span id="sync-banner-text">0 session(s) pending sync.</span>
-      <button class="btn btn-primary btn-sm" id="btn-sync-now" onclick="syncOfflineQueue(true)">Sync Now</button>
+      <span id="sync-banner-text" style="min-width:0; flex:1;">0 session(s) pending sync.</span>
+      <div style="display:flex; gap:5px; flex-shrink:0;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="openSyncQueueModal()">Manage</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-sync-now" onclick="syncOfflineQueue(true)">Sync Now</button>
+      </div>
     </div>
 
     <div id="draft-banner" class="warn-banner hidden no-print" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -832,10 +835,6 @@
           <button class="chip-toggle" onclick="markAll('P')">All P</button>
           <button class="chip-toggle danger" onclick="markAll('A')">All A</button>
         </div>
-        <div id="makeup-box" class="hidden" style="display:flex; gap:6px; margin-bottom:9px;">
-          <select id="sel-makeup" style="padding:7px 9px; font-size:0.8rem;"></select>
-          <button class="btn btn-outline btn-sm" onclick="addMakeupStudent()">+ Make-Up</button>
-        </div>
         <div id="rc-grid" class="rc-grid-3"></div>
       </div>
       <div class="sticky-footer floating-confirm floating-rc">
@@ -880,10 +879,6 @@
 
     <!-- 4. DAILY SUMMARY & TIMETABLE (WITH DELETE & UNDO) -->
     <div id="screen-daily" class="hidden no-print">
-      <div class="seg-tabs">
-        <button class="seg-btn active" id="dsub-summary" onclick="switchDailySub('summary')">Daily Summary</button>
-        <button class="seg-btn" id="dsub-timetable" onclick="switchDailySub('timetable')">Timetable</button>
-      </div>
       <div id="daily-summary-pane">
         <div id="undo-banner" class="warn-banner hidden" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <span id="undo-label" style="min-width:0; flex:1;">Recently deleted entry</span>
@@ -933,13 +928,6 @@
             <span id="ds-loaded-at" style="font-size:0.7rem; color:var(--muted); font-weight:600;"></span>
           </div>
         </div>
-      </div>
-      <div id="daily-timetable-pane" class="glass-card hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <div class="section-head" style="margin:0;">My Timetable</div>
-          <button class="btn btn-outline btn-sm" onclick="switchTab('students'); const ttAcc=document.getElementById('acc-my-timetable'); if(ttAcc){ttAcc.open=true; ttAcc.scrollIntoView({behavior:'smooth'});}">Upload / Edit</button>
-        </div>
-        <div id="daily-tt-viewer"></div>
       </div>
     </div>
 
@@ -1046,51 +1034,15 @@
       </div>
     </div>
 
-    <!-- ADMIN SUB-NAV (SHOWN FOR DIRECTORY, SETUP & SETTINGS) -->
-    <div id="admin-subnav" class="seg-tabs three hidden no-print">
-      <button class="seg-btn" id="asub-directory" onclick="switchTab('directory')">Directory</button>
-      <button class="seg-btn" id="asub-students" onclick="switchTab('students')">Setup &amp; OD</button>
+    <!-- ADMIN SUB-NAV (SHOWN FOR SETUP & SETTINGS) -->
+    <div id="admin-subnav" class="seg-tabs hidden no-print">
+      <button class="seg-btn" id="asub-students" onclick="switchTab('students')">Setup</button>
       <button class="seg-btn" id="asub-settings" onclick="switchTab('settings')">Settings</button>
-    </div>
-
-    <!-- 6B. STUDENT DIRECTORY -->
-    <div id="screen-directory" class="hidden no-print">
-      <div class="glass-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <div class="section-head" style="margin:0;">Student Directory</div>
-          <button class="btn btn-outline btn-sm" onclick="loadDirectory(true)">↻ Refresh</button>
-        </div>
-        <div class="grid-2">
-          <div><label>Branch</label><select id="dir-branch" onchange="renderDirectory()"></select></div>
-          <div><label>Year-Sem</label><select id="dir-ys" onchange="renderDirectory()"></select></div>
-        </div>
-        <div class="grid-2">
-          <div><label>Section</label><select id="dir-sec" onchange="renderDirectory()"></select></div>
-          <div><label>Batch</label><select id="dir-batch" onchange="renderDirectory()"></select></div>
-        </div>
-        <div style="margin-bottom:8px;"><input type="text" id="dir-search" placeholder="Search by Roll No. or Name..." oninput="renderDirectory()"></div>
-        <div id="dir-count" style="font-size:0.74rem; color:var(--muted); font-weight:700;"></div>
-      </div>
-      <div id="dir-list"></div>
     </div>
 
     <!-- 7. SETUP (BULK OD, TIMETABLE, SUBJECTS, CSV, STUDENTS) -->
     <div id="screen-students" class="hidden no-print">
-      <details class="settings-acc" open>
-        <summary><span class="acc-title">Bulk On-Duty (OD)</span></summary>
-        <div class="settings-acc-body">
-          <div style="margin-bottom:8px;"><label>Subject Scope</label><select id="od-class"></select></div>
-          <div class="grid-2">
-            <div><label>Date</label><div class="date-wrap"><input type="date" id="od-date" onchange="syncDateDisplay('od-date')" onclick="openDatePicker(this)"><span class="date-disp" id="disp-od-date"></span></div></div>
-            <div><label>Period(s)</label><input type="text" id="od-period" placeholder="P1-P6 or P3"></div>
-          </div>
-          <div style="margin-bottom:8px;"><label>Roll Numbers</label><textarea id="od-rolls" rows="2" placeholder="25UP1A0401, 25UP1A0405"></textarea></div>
-          <div style="margin-bottom:8px;"><label>Reason</label><input type="text" id="od-reason" placeholder="NSS / Hackathon / Sports"></div>
-          <button class="btn btn-primary" onclick="submitBulkOd()">Preview &amp; Apply Bulk OD</button>
-        </div>
-      </details>
-
-      <details class="settings-acc" id="acc-my-timetable">
+      <details class="settings-acc" id="acc-my-timetable" open>
         <summary><span class="acc-title">My Timetable</span></summary>
         <div class="settings-acc-body">
           <div id="tt-viewer" style="margin-bottom:10px;"></div>
@@ -1099,13 +1051,6 @@
             <div style="display:flex; gap:6px; align-items:center;">
               <input type="file" id="tt-csv-file" accept=".csv">
               <button class="btn btn-outline btn-sm" style="flex-shrink:0;" onclick="handleTimetableCsv()">Import CSV</button>
-            </div>
-          </div>
-          <div>
-            <label>Or Timetable Photo</label>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <input type="file" id="tt-img-file" accept="image/*">
-              <button class="btn btn-outline btn-sm" style="flex-shrink:0;" onclick="handleTimetableImg()">Save Photo</button>
             </div>
           </div>
         </div>
@@ -1181,8 +1126,15 @@
       </details>
     </div>
 
-    <!-- 8. SETTINGS, GITHUB PAGES, PUBLIC REGISTER SYNC, DISASTER RECOVERY & ARCHIVE -->
+    <!-- 8. SETTINGS, GITHUB PAGES, PRIVATE BACKUPS & ARCHIVE -->
     <div id="screen-settings" class="hidden no-print">
+      <div class="glass-card" style="padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <div style="min-width:0;">
+          <div style="font-weight:800; font-size:0.84rem;">Edited Google Sheet Manually?</div>
+          <div style="font-size:0.72rem; color:var(--muted);">Clears server cache &amp; reloads fresh Students &amp; Subjects now.</div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-refresh-cache" style="flex-shrink:0;" onclick="refreshServerCacheUI()">↻ Refresh Data</button>
+      </div>
       <details class="settings-acc" open>
         <summary><span class="acc-title">Appearance (Theme &amp; Accent)</span></summary>
         <div class="settings-acc-body">
@@ -1204,9 +1156,9 @@
       </details>
 
       <details class="settings-acc">
-        <summary><span class="acc-title">GitHub Pages Student Portal (5 PM Push)</span></summary>
+        <summary><span class="acc-title">GitHub Pages Student Portal (Encrypted)</span></summary>
         <div class="settings-acc-body">
-        <p style="font-size:0.78rem; color:var(--muted); margin:0 0 8px;">Pushes a sanitized <code>attendance-data.json</code> (zero phone numbers, zero PIN) once daily at 5:00 PM so students never hit Apps Script.</p>
+        <p style="font-size:0.78rem; color:var(--muted); margin:0 0 8px;">Pushes <code>attendance-data.json</code> (zero phone numbers, zero PIN) at 5:00 PM. Add section passcodes below to encrypt each section's register before publishing.</p>
         <div id="gh-pages-info" style="font-size:0.78rem; margin-bottom:9px; line-height:1.5;"></div>
         <div class="grid-2">
           <div><label>GitHub Username</label><input type="text" id="cfg-gh-owner" autocomplete="off" placeholder="e.g., santhoshmore"></div>
@@ -1216,6 +1168,11 @@
           <div><label>Branch</label><input type="text" id="cfg-gh-branch" autocomplete="off" placeholder="main"></div>
           <div><label>Fine-Grained Token</label><input type="password" id="cfg-gh-token" autocomplete="new-password" placeholder="Blank = keep current"></div>
         </div>
+        <div style="margin-bottom:9px;">
+          <label>Section Passcodes (Encrypts GitHub Data)</label>
+          <input type="text" id="cfg-gh-passcodes" autocomplete="off" placeholder="e.g., I-II-A=ece1a9, II-II-B=ece2b4">
+          <div style="font-size:0.7rem; color:var(--muted); margin-top:3px;">Format: <code>YearSem-Sec=code</code> separated by commas. Sections without a passcode are skipped (never published in plain text).</div>
+        </div>
         <div class="grid-2" style="margin-bottom:0;">
           <button class="btn btn-outline btn-sm" style="width:100%;" onclick="saveGithubSettingsUI()">Save GitHub Config</button>
           <button class="btn btn-primary btn-sm" style="width:100%;" onclick="runGithubPushNow()">Push to GitHub Now</button>
@@ -1224,16 +1181,16 @@
       </details>
 
       <details class="settings-acc">
-        <summary><span class="acc-title">Public Register &amp; Disaster Recovery</span></summary>
+        <summary><span class="acc-title">Private Backups &amp; Disaster Recovery</span></summary>
         <div class="settings-acc-body">
-        <p style="font-size:0.78rem; color:var(--muted); margin:0 0 8px;">Syncs active <code>Reg_...</code> tabs to a separate view-only student Sheet (no phone numbers), saves daily <code>.xlsx</code> Drive backups (30-day retention), and optionally emails an offsite Excel copy.</p>
+        <p style="font-size:0.78rem; color:var(--muted); margin:0 0 8px;">Rebuilds active registers on your private Sheet, saves daily <code>.xlsx</code> Drive backups (30-day retention), and optionally emails an offsite Excel copy.</p>
         <div id="pub-reg-info" style="font-size:0.78rem; margin-bottom:9px; line-height:1.5;"></div>
         <div class="grid-2">
           <div><label>Offsite Backup Email</label><input type="email" id="cfg-backup-email" autocomplete="off" placeholder="Outlook / college email"></div>
           <div><label>Auto Email Schedule</label><select id="cfg-backup-freq"><option value="weekly">Weekly (Fri 5 PM)</option><option value="daily">Daily (5 PM)</option><option value="off">Off (Manual Only)</option></select></div>
         </div>
         <div class="grid-2" style="margin-bottom:8px;">
-          <button class="btn btn-primary btn-sm" style="width:100%;" onclick="runPublicSyncNow()">Sync &amp; Backup Now</button>
+          <button class="btn btn-primary btn-sm" style="width:100%;" onclick="runPublicSyncNow()">Backup &amp; Push Now</button>
           <button class="btn btn-outline btn-sm" style="width:100%;" onclick="enableDailyTrigger()">Enable 5 PM Auto</button>
         </div>
         <div class="grid-2" style="margin-bottom:0;">
@@ -1244,25 +1201,8 @@
       </details>
 
       <details class="settings-acc">
-        <summary><span class="acc-title">Student Profile Photos (Google Drive)</span></summary>
+        <summary><span class="acc-title">College &amp; General Settings</span></summary>
         <div class="settings-acc-body">
-        <p style="font-size:0.78rem; color:var(--muted); margin:0 0 8px;">Reads private student photos (named by Roll No., e.g. <code>25UP1A0401.jpg</code>) from your Google Drive folder and shows them inside the Student Profile popup.</p>
-        <div id="photo-sync-info" style="font-size:0.78rem; margin-bottom:8px; line-height:1.45;"></div>
-        <div style="margin-bottom:8px;"><label>Google Drive Folder ID (or URL)</label><input type="text" id="cfg-photo-folder" autocomplete="off" placeholder="Paste Drive Folder ID"></div>
-        <button class="btn btn-primary btn-sm" id="btn-sync-photos" style="width:100%;" onclick="runSyncStudentPhotos()">Sync Photo Index</button>
-      </div>
-      </details>
-
-      <details class="settings-acc">
-        <summary><span class="acc-title">College Logo &amp; Settings</span></summary>
-        <div class="settings-acc-body">
-        <div style="margin-bottom:10px;">
-          <label>Upload College Logo (PNG / JPG / WebP)</label>
-          <div style="display:flex; gap:6px;">
-            <input type="file" id="logo-file" accept="image/*">
-            <button class="btn btn-primary btn-sm" onclick="handleLogoUpload()">Upload</button>
-          </div>
-        </div>
         <div style="margin-bottom:8px;"><label>College Name</label><input type="text" id="cfg-college"></div>
         <div style="margin-bottom:8px;"><label>Department Name</label><input type="text" id="cfg-dept"></div>
         <div class="grid-2">
@@ -1367,16 +1307,6 @@
       </div>
     </div>
 
-    <!-- PHOTO LIGHTBOX MODAL -->
-    <div id="photo-modal" class="modal-bg hidden no-print" onclick="if(event.target===this) closePhotoModal()">
-      <div class="glass-card modal-box" style="max-width:340px; text-align:center;">
-        <img id="photo-modal-img" class="photo-lightbox-img" alt="Student Photo">
-        <div id="photo-modal-name" style="font-weight:800; font-size:0.96rem;"></div>
-        <div id="photo-modal-roll" style="font-size:0.78rem; color:var(--muted); margin:2px 0 12px; font-weight:600;"></div>
-        <button class="btn btn-outline btn-sm" onclick="closePhotoModal()">Close</button>
-      </div>
-    </div>
-
     <div id="loader" class="loader hidden no-print">Working…</div>
   </div>
 </div>
@@ -1464,7 +1394,22 @@ window.addEventListener('DOMContentLoaded', () => {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
+  recoverInterruptedSyncQueue_();
 });
+
+function recoverInterruptedSyncQueue_() {
+  try {
+    const q = getSyncQueue();
+    let changed = false;
+    q.forEach(item => {
+      if (item && item.status === 'SYNCING') {
+        item.status = 'PENDING';
+        changed = true;
+      }
+    });
+    if (changed) setSyncQueue(q);
+  } catch (e) {}
+}
 
 const DRAFT_KEY = 'att_v362_draft';
 const SESSION_TOKEN_KEY = 'att_v362_tok';
@@ -1492,6 +1437,61 @@ let BADGE_REQ_SEQ = 0;
 let BADGE_LOADING = false;
 let LAST_ADMIN_TAB = 'students';
 let PERIODS = [];
+
+function getClientTodayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+let LAST_KNOWN_TODAY = getClientTodayISO();
+
+function rollDateForwardIfNeeded_(prevDay) {
+  const nowDay = getClientTodayISO();
+  if (CONFIG) {
+    if (CONFIG.today && CONFIG.today !== nowDay) {
+      CONFIG.todaySubmittedMap = {};
+    }
+    CONFIG.today = nowDay;
+  }
+  const selEl = document.getElementById('sel-date');
+  const dsEl = document.getElementById('ds-date');
+  if (selEl) selEl.max = nowDay;
+  if (dsEl) dsEl.max = nowDay;
+  // Don't disturb an active Roll Call or Confirm screen; keep LAST_KNOWN_TODAY stale so backToSetup() catches it
+  if (CURRENT_SCREEN === 'rollcall' || CURRENT_SCREEN === 'confirm') {
+    return;
+  }
+  let changed = false;
+  if (selEl && (!selEl.value || selEl.value === prevDay || selEl.value < nowDay && prevDay && selEl.value === prevDay)) {
+    if (!selEl.value || selEl.value === prevDay) {
+      setDateVal('sel-date', nowDay);
+      changed = true;
+    }
+  }
+  if (dsEl && (!dsEl.value || dsEl.value === prevDay)) {
+    setDateVal('ds-date', nowDay);
+  }
+  LAST_KNOWN_TODAY = nowDay;
+  if (changed && CONFIG) {
+    document.getElementById('sunday-warn').classList.toggle('hidden', new Date(nowDay + 'T00:00:00').getDay() !== 0);
+    STATE.periodManuallyPicked = false;
+    const cls = getSelectedClass('sel-class');
+    if (cls) applyDefaultPeriodsForClass(cls);
+    refreshSubmittedBadges(true);
+    renderNextClassChip();
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    const nowDay = getClientTodayISO();
+    if (nowDay !== LAST_KNOWN_TODAY) rollDateForwardIfNeeded_(LAST_KNOWN_TODAY);
+    else if (CONFIG && CURRENT_SCREEN === 'take') renderPeriods();
+  }
+});
+window.addEventListener('focus', () => {
+  const nowDay = getClientTodayISO();
+  if (nowDay !== LAST_KNOWN_TODAY) rollDateForwardIfNeeded_(LAST_KNOWN_TODAY);
+});
 
 function formatDateDMY(iso) {
   const s = String(iso || '').trim();
@@ -1525,7 +1525,7 @@ function setDateVal(id, val) {
 }
 
 function syncAllDateDisplays() {
-  ['sel-date', 'ds-date', 'reg-start', 'reg-end', 'st-join', 'od-date', 'sf-frz-start', 'sf-frz-end'].forEach(syncDateDisplay);
+  ['sel-date', 'ds-date', 'reg-start', 'reg-end', 'st-join', 'sf-frz-start', 'sf-frz-end'].forEach(syncDateDisplay);
 }
 
 function escHtml(val) {
@@ -1549,7 +1549,7 @@ let STATE = {
   periodManuallyPicked: false,
   namesOn: localStorage.getItem('att_names_on') !== 'false',
   odMode: false, absOnly: false,
-  students: [], makeupPool: [], statuses: {}, prevStatuses: {}, prevPeriod: null,
+  students: [], statuses: {}, prevStatuses: {}, prevPeriod: null,
   existingSessionKey: null, reportData: null, dailyData: null, dailyParams: null, dailyActiveIdx: 0, dailyAbsOnly: false, regPreset: 'all'
 };
 
@@ -1690,9 +1690,8 @@ function saveRosterCache(cfg) {
       periods: cfg.periods,
       settings: safeSettings,
       today: cfg.today,
-      assetsVersion: cfg.assetsVersion || (safeSettings && safeSettings.assetsVersion) || '1',
-      logo: cfg.logo || '',
-      timetable: cfg.timetable || { rows: [], image: '' },
+      timetable: cfg.timetable || { rows: [] },
+      frozenSpells: Array.isArray(cfg.frozenSpells) ? cfg.frozenSpells : (FROZEN_SPELLS || []),
       rosterCache: cfg.rosterCache || []
     }));
     return true;
@@ -1708,9 +1707,10 @@ function getRosterCache() {
 function isNetworkError(err) {
   if (!navigator.onLine) return true;
   const msg = String((err && err.message) || err || '').toLowerCase();
-  return msg.includes('network') || msg.includes('failed to fetch') || msg.includes('offline') ||
-         msg.includes('internet') || msg.includes('timed out') || msg.includes('timeout') ||
-         msg.includes('unable to reach') || msg.includes('connection');
+  return msg.includes('network') || msg.includes('failed to fetch') || msg.includes('load failed') ||
+         msg.includes('offline') || msg.includes('internet') || msg.includes('timed out') ||
+         msg.includes('timeout') || msg.includes('unable to reach') || msg.includes('connection') ||
+         msg.includes('aborted') || msg.includes('cancelled');
 }
 
 function updateOfflineUI() {
@@ -1722,10 +1722,15 @@ function updateOfflineUI() {
   if (offBanner) offBanner.classList.toggle('hidden', navigator.onLine);
   if (syncBanner) {
     syncBanner.classList.toggle('hidden', q.length === 0);
-    if (syncText) syncText.textContent = `${q.length} offline session${q.length === 1 ? '' : 's'} pending sync.`;
+    const failedCnt = q.filter(x => x.status === 'FAILED').length;
+    if (syncText) {
+      syncText.textContent = failedCnt > 0
+        ? `${q.length} queued (${failedCnt} failed — tap Manage)`
+        : `${q.length} offline session${q.length === 1 ? '' : 's'} pending sync.`;
+    }
   }
   if (dotDraft) {
-    const hasDraft = Boolean(sessionStorage.getItem(DRAFT_KEY));
+    const hasDraft = Boolean(localStorage.getItem(DRAFT_KEY));
     dotDraft.classList.toggle('hidden', !hasDraft && q.length === 0);
   }
 }
@@ -1738,18 +1743,78 @@ function queueOfflineAttendance(payload, replaceExisting) {
     return { ok: false, reason: 'conflict', existingLabel: existingItem.label };
   }
   const cls = (CONFIG && CONFIG.classes || []).find(c => c.id === payload.classId);
-  const label = `${cls ? cls.label : payload.classId} Sec ${payload.section} • ${payload.date} ${payload.period}`;
+  const label = `${cls ? cls.label : payload.classId} Sec ${payload.section} • ${formatDateDMY(payload.date)} ${payload.period}`;
   const filtered = q.filter(item => item.key !== key);
-  filtered.push({ key, label, queuedAt: new Date().toISOString(), payload });
+  filtered.push({
+    key, label,
+    queuedAt: new Date().toISOString(),
+    status: 'PENDING',
+    lastError: '',
+    attempts: 0,
+    payload
+  });
   const saved = setSyncQueue(filtered);
   return saved ? { ok: true, label } : { ok: false, reason: 'storage_error' };
+}
+
+function openSyncQueueModal() {
+  const q = getSyncQueue();
+  const rowsHtml = q.length ? q.map((item, i) => {
+    const st = item.status || 'PENDING';
+    const badgeCls = st === 'FAILED' ? 'band-Detention' : (st === 'SYNCING' ? 'band-Condonation' : 'band-Safe');
+    return `<div style="padding:9px; border-radius:10px; border:1px solid var(--border); background:var(--input-bg); margin-bottom:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+        <strong style="font-size:0.82rem;">${escHtml(item.label)}</strong>
+        <span class="band-pill ${badgeCls}">${escHtml(st)}</span>
+      </div>
+      ${item.lastError ? `<div style="font-size:0.74rem; color:var(--red); margin-top:4px; font-weight:600;">${escHtml(item.lastError)}</div>` : ''}
+      <div style="display:flex; gap:6px; margin-top:7px;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="retryQueueItem(${i}, false)">Retry</button>
+        ${item.lastError && item.lastError.toLowerCase().includes('already exists') ? `<button type="button" class="btn btn-outline btn-sm" onclick="retryQueueItem(${i}, true)">Overwrite</button>` : ''}
+        <button type="button" class="btn btn-red btn-sm" onclick="discardQueueItem(${i})">Discard</button>
+      </div>
+    </div>`;
+  }).join('') : '<div style="font-size:0.84rem; color:var(--muted); text-align:center; padding:12px;">All offline sessions are synced!</div>';
+
+  document.getElementById('profile-modal-body').innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="font-size:0.95rem;">Offline Sync Queue (${q.length})</strong>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeProfileModal()">✕</button>
+    </div>
+    ${rowsHtml}`;
+  document.getElementById('profile-modal').classList.remove('hidden');
+}
+
+function retryQueueItem(idx, forceOverwrite) {
+  const q = getSyncQueue();
+  if (!q[idx]) return;
+  q[idx].status = 'PENDING';
+  q[idx].lastError = '';
+  if (forceOverwrite) q[idx].payload.overwrite = true;
+  setSyncQueue(q);
+  closeProfileModal();
+  syncOfflineQueue(true);
+}
+
+function discardQueueItem(idx) {
+  const q = getSyncQueue();
+  if (!q[idx]) return;
+  const lbl = q[idx].label;
+  confirmModal('Discard Offline Session?', `Permanently discard unsynced attendance for "${lbl}"?`, () => {
+    const cur = getSyncQueue();
+    cur.splice(idx, 1);
+    setSyncQueue(cur);
+    refreshSubmittedBadges();
+    openSyncQueueModal();
+    showToast('Discarded from queue', 'info');
+  }, 'Discard', 'btn-red');
 }
 
 function handleQueueOfflineSave(payload, replaceExisting) {
   const res = queueOfflineAttendance(payload, replaceExisting);
   if (res.ok) {
     if (DRAFT_TIMER) { clearTimeout(DRAFT_TIMER); DRAFT_TIMER = null; }
-    sessionStorage.removeItem(DRAFT_KEY);
+    localStorage.removeItem(DRAFT_KEY);
     resetTakeTransientInputs();
     showToast('Saved offline on this device! Will auto-sync when internet returns.', 'success');
     backToSetup(); refreshSubmittedBadges();
@@ -1772,8 +1837,52 @@ function handleQueueOfflineSave(payload, replaceExisting) {
   return false;
 }
 
+function openReauthModal(onSuccess) {
+  document.getElementById('profile-modal-body').innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <strong style="font-size:0.95rem;">Re-Verify PIN to Sync</strong>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeProfileModal()">✕</button>
+    </div>
+    <p style="font-size:0.78rem; color:var(--muted); margin:0 0 10px;">Your server session expired (or you unlocked offline). Enter your 4-digit PIN to resume syncing — your queued attendance is safe.</p>
+    <input type="password" id="reauth-pin" maxlength="4" inputmode="numeric" placeholder="••••" style="text-align:center; font-size:1.3rem; letter-spacing:0.4em; margin-bottom:10px;">
+    <div id="reauth-err" style="color:var(--red); font-size:0.78rem; margin-bottom:8px;"></div>
+    <button type="button" class="btn btn-primary" id="btn-reauth-go">Verify &amp; Resume</button>`;
+  document.getElementById('profile-modal').classList.remove('hidden');
+  const inp = document.getElementById('reauth-pin');
+  const goBtn = document.getElementById('btn-reauth-go');
+  const submitReauth = () => {
+    const p = inp.value.replace(/\D/g, '').slice(0, 4);
+    if (p.length !== 4) return;
+    goBtn.disabled = true; goBtn.textContent = 'Verifying…';
+    document.getElementById('reauth-err').textContent = '';
+    google.script.run
+      .withSuccessHandler(res => {
+        goBtn.disabled = false; goBtn.textContent = 'Verify & Resume';
+        if (res && res.ok && res.token) {
+          setSessionToken(res.token);
+          sessionStorage.setItem('att_unlocked', '1');
+          saveOfflinePinHash_(p);
+          closeProfileModal();
+          showToast('Session renewed!', 'success');
+          if (onSuccess) onSuccess();
+        } else {
+          inp.value = '';
+          document.getElementById('reauth-err').textContent = 'Incorrect PIN.';
+        }
+      })
+      .withFailureHandler(err => {
+        goBtn.disabled = false; goBtn.textContent = 'Verify & Resume';
+        document.getElementById('reauth-err').textContent = (err && err.message) || 'Network error.';
+      })
+      .verifyPin(p);
+  };
+  goBtn.onclick = submitReauth;
+  inp.oninput = () => { if (inp.value.replace(/\D/g, '').length === 4) submitReauth(); };
+  setTimeout(() => inp.focus(), 60);
+}
+
 function syncOfflineQueue(manual) {
-  const q = getSyncQueue();
+  let q = getSyncQueue();
   if (!q.length) {
     if (manual) showToast('All sessions are already synced!', 'success');
     return;
@@ -1782,50 +1891,105 @@ function syncOfflineQueue(manual) {
     if (manual) showToast('Still offline — will sync automatically when connected.', 'error');
     return;
   }
+  if (!getSessionToken()) {
+    if (manual) openReauthModal(() => syncOfflineQueue(true));
+    else updateOfflineUI();
+    return;
+  }
   if (SYNC_IN_PROGRESS) return;
   SYNC_IN_PROGRESS = true;
   const btn = document.getElementById('btn-sync-now');
   if (btn) { btn.disabled = true; btn.textContent = 'Syncing…'; }
 
+  // On manual Sync Now, reset FAILED items back to PENDING so user can retry all
+  if (manual) {
+    q.forEach(it => { if (it.status === 'FAILED') { it.status = 'PENDING'; it.lastError = ''; } });
+    setSyncQueue(q);
+  }
+
   let syncedCount = 0;
+  let failedCount = 0;
+
+  function finishSync() {
+    SYNC_IN_PROGRESS = false;
+    if (btn) { btn.disabled = false; btn.textContent = 'Sync Now'; }
+    updateOfflineUI();
+    if (syncedCount > 0) {
+      showToast(`Synced ${syncedCount} offline session${syncedCount === 1 ? '' : 's'}!`, 'success');
+      refreshSubmittedBadges();
+    }
+    if (failedCount > 0 && manual) {
+      showToast(`${failedCount} session(s) need attention — tap Manage`, 'error');
+    }
+  }
+
   function nextItem() {
     const curQ = getSyncQueue();
-    if (!curQ.length) {
-      SYNC_IN_PROGRESS = false;
-      if (btn) { btn.disabled = false; btn.textContent = 'Sync Now'; }
-      if (syncedCount > 0) {
-        showToast(`Synced ${syncedCount} offline session${syncedCount === 1 ? '' : 's'}!`, 'success');
-        refreshSubmittedBadges();
-      }
-      return;
-    }
-    const item = curQ[0];
+    const idx = curQ.findIndex(it => (it.status || 'PENDING') === 'PENDING');
+    if (idx < 0) { finishSync(); return; }
+
+    const item = curQ[idx];
+    item.status = 'SYNCING';
+    item.attempts = (item.attempts || 0) + 1;
+    setSyncQueue(curQ);
+
     google.script.run
       .withSuccessHandler(res => {
-        if (res.status === 'duplicate') {
-          SYNC_IN_PROGRESS = false;
-          if (btn) { btn.disabled = false; btn.textContent = 'Sync Now'; }
-          confirmModal('Sync Conflict', `"${item.label}" already exists in the Sheet. Overwrite it with your offline entry?`, () => {
-            item.payload.overwrite = true;
-            curQ[0] = item;
-            setSyncQueue(curQ);
-            syncOfflineQueue(true);
-          }, 'Overwrite', 'btn-red');
+        const latestQ = getSyncQueue();
+        const curIdx = latestQ.findIndex(x => x.key === item.key);
+        if (res && res.status === 'duplicate') {
+          if (curIdx >= 0) {
+            latestQ[curIdx].status = 'FAILED';
+            latestQ[curIdx].lastError = 'Already exists on server. Tap Manage → Overwrite or Discard.';
+            setSyncQueue(latestQ);
+          }
+          failedCount++;
+          nextItem();
+          return;
+        }
+        if (!res || res.status !== 'ok') {
+          if (curIdx >= 0) {
+            latestQ[curIdx].status = 'FAILED';
+            latestQ[curIdx].lastError = (res && res.message) ? String(res.message) : 'Unexpected server response — entry kept safely in queue.';
+            setSyncQueue(latestQ);
+          }
+          failedCount++;
+          nextItem();
           return;
         }
         recordLocalSubmitted(item.payload);
-        if (res.rebuildJob) triggerBackgroundRebuild(res.rebuildJob);
-        curQ.shift();
-        setSyncQueue(curQ);
+        if (curIdx >= 0) {
+          latestQ.splice(curIdx, 1);
+          setSyncQueue(latestQ);
+        }
         syncedCount++;
         nextItem();
       })
       .withFailureHandler(err => {
-        SYNC_IN_PROGRESS = false;
-        if (btn) { btn.disabled = false; btn.textContent = 'Sync Now'; }
-        const msg = (err && err.message) ? String(err.message).replace(/^Error:\s*/i, '') : 'Sync failed — entry kept safely offline.';
-        if (manual) showModal('Sync Paused', msg + ' Failed entry was retained in the queue for retry.');
-        else { showToast('Auto-sync failed — entry kept offline', 'error'); updateOfflineUI(); }
+        const raw = (err && err.message) ? String(err.message) : String(err || 'Sync failed');
+        const latestQ = getSyncQueue();
+        const curIdx = latestQ.findIndex(x => x.key === item.key);
+        if (raw.includes('SESSION_EXPIRED::')) {
+          if (curIdx >= 0) { latestQ[curIdx].status = 'PENDING'; setSyncQueue(latestQ); }
+          SYNC_IN_PROGRESS = false;
+          if (btn) { btn.disabled = false; btn.textContent = 'Sync Now'; }
+          openReauthModal(() => syncOfflineQueue(true));
+          return;
+        }
+        if (isNetworkError(err)) {
+          if (curIdx >= 0) { latestQ[curIdx].status = 'PENDING'; setSyncQueue(latestQ); }
+          finishSync();
+          if (manual) showToast('Connection dropped — remaining items kept offline', 'error');
+          return;
+        }
+        // Server validation / Spell Freeze rejection -> mark this item FAILED, continue syncing others!
+        if (curIdx >= 0) {
+          latestQ[curIdx].status = 'FAILED';
+          latestQ[curIdx].lastError = raw.replace(/^Error:\s*/i, '');
+          setSyncQueue(latestQ);
+        }
+        failedCount++;
+        nextItem();
       })
       .facultyCall(getSessionToken(), 'saveAttendance', [item.payload]);
   }
@@ -1873,15 +2037,10 @@ function loadOfflineRollCall(params, isFastCache) {
   const mainList = (cls.type === 'lab' && normBatch !== 'ALL')
     ? eligible.filter(s => s.batch === normBatch)
     : eligible;
-  const makeupPool = (cls.type === 'lab' && normBatch !== 'ALL')
-    ? eligible.filter(s => s.batch && s.batch !== normBatch)
-    : [];
   mainList.sort((a, b) => a.rollNo.localeCompare(b.rollNo));
-  makeupPool.sort((a, b) => a.rollNo.localeCompare(b.rollNo));
 
   STATE.params = params;
-  STATE.students = mainList.map(s => ({ ...s, isMakeup: false }));
-  STATE.makeupPool = makeupPool;
+  STATE.students = mainList.map(s => ({ ...s }));
   STATE.statuses = {};
   STATE.prevPeriod = null;
   STATE.prevStatuses = {};
@@ -1963,16 +2122,6 @@ function recordLocalSubmitted(params) {
   CONFIG.todaySubmittedMap[key] = Array.from(existing);
 }
 
-function triggerBackgroundRebuild(job) {
-  if (!job || !navigator.onLine) return;
-  try {
-    google.script.run
-      .withSuccessHandler(() => {})
-      .withFailureHandler(() => {})
-      .facultyCall(getSessionToken(), 'rebuildRegisterSheetsBatch', [job]);
-  } catch (e) {}
-}
-
 /* ==================== ANDROID BACK-SWIPE HANDLER ==================== */
 
 function pushNavState(viewName) {
@@ -1988,9 +2137,6 @@ window.addEventListener('popstate', () => {
   }
   if (!document.getElementById('profile-modal').classList.contains('hidden')) {
     closeProfileModal(); pushNavState(CURRENT_SCREEN); return;
-  }
-  if (!document.getElementById('photo-modal').classList.contains('hidden')) {
-    closePhotoModal(); pushNavState(CURRENT_SCREEN); return;
   }
   if (!document.getElementById('tt-modal').classList.contains('hidden')) {
     closeTimetableModal(); pushNavState(CURRENT_SCREEN); return;
@@ -2025,45 +2171,60 @@ window.addEventListener('DOMContentLoaded', () => {
     if (pinEl.value !== clean) pinEl.value = clean;
     if (clean.length === 4) unlockApp();
   });
-  // Instant 0ms logo & credit hydration from local cache (falls back to PWA-cached ./icon.png)
-  (function hydratePinBrandInstant() {
-    const pl = document.getElementById('pin-logo');
-    const pc = document.getElementById('pin-credit');
-    let cachedLogo = '', cachedCredit = '';
-    try {
-      const boot = JSON.parse(localStorage.getItem('vmtw_sf_boot_cache') || 'null');
-      if (boot) { cachedLogo = boot.logo || ''; cachedCredit = boot.creditLine || ''; }
-      if (!cachedLogo) {
-        const rc = getRosterCache();
-        if (rc) {
-          cachedLogo = rc.logo || '';
-          if (!cachedCredit && rc.settings && rc.settings.creditLine) cachedCredit = rc.settings.creditLine;
-        }
-      }
-    } catch (e) {}
-    if (pl) {
-      pl.src = cachedLogo || './icon.png';
-      pl.classList.remove('hidden');
-    }
-  })();
-
-  if (sessionStorage.getItem('att_unlocked') === '1' && getSessionToken()) {
+  if (sessionStorage.getItem('att_unlocked') === '1' && (getSessionToken() || !navigator.onLine)) {
     showApp();
-  } else {
-    google.script.run.withSuccessHandler(b => {
-      if (!b) return;
-      if (b.logo) { const pl = document.getElementById('pin-logo'); pl.src = b.logo; pl.classList.remove('hidden'); }
-      try {
-        localStorage.setItem('vmtw_sf_boot_cache', JSON.stringify({ logo: b.logo || '', creditLine: b.creditLine || '' }));
-      } catch (e) {}
-    }).withFailureHandler(() => {}).getLoginBootstrap();
   }
 });
+
+const PIN_HASH_KEY = 'vmtw_sf_pin_hash_v1';
+async function hashPinLocal_(pin, salt) {
+  const txt = `${salt}:${pin}:vmtw-sf`;
+  if (window.crypto && crypto.subtle) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  // Fallback FNV-1a if non-secure context
+  let h = 2166136261;
+  for (let i = 0; i < txt.length; i++) { h ^= txt.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(16);
+}
+async function saveOfflinePinHash_(pin) {
+  try {
+    const salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    const hash = await hashPinLocal_(pin, salt);
+    localStorage.setItem(PIN_HASH_KEY, JSON.stringify({ salt, hash }));
+  } catch (e) {}
+}
+async function verifyOfflinePin_(pin) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PIN_HASH_KEY) || 'null');
+    if (!raw || !raw.salt || !raw.hash) return false;
+    const h = await hashPinLocal_(pin, raw.salt);
+    return h === raw.hash;
+  } catch (e) { return false; }
+}
 
 let PIN_CHECKING = false;
 function setLoginPop(show) {
   const el = document.getElementById('sf-login-pop');
   if (el) el.classList.toggle('hidden', !show);
+}
+async function tryOfflineUnlock_(pin, pinEl, errFallback) {
+  const ok = await verifyOfflinePin_(pin);
+  PIN_CHECKING = false;
+  setLoginPop(false);
+  if (ok && getRosterCache()) {
+    sessionStorage.setItem('att_unlocked', '1');
+    document.getElementById('pin-err').textContent = '';
+    showApp();
+    showToast('Unlocked offline — cached roster ready', 'info');
+  } else if (ok) {
+    document.getElementById('pin-err').textContent = 'No cached roster on this device yet. Connect online once.';
+  } else {
+    pinEl.value = '';
+    document.getElementById('pin-err').textContent = errFallback || 'Offline: Incorrect PIN (or log in online once first).';
+    if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
+  }
 }
 function unlockApp() {
   if (PIN_CHECKING) return;
@@ -2074,6 +2235,10 @@ function unlockApp() {
   pinEl.blur();
   document.getElementById('pin-err').textContent = '';
   setLoginPop(true);
+  if (!navigator.onLine) {
+    tryOfflineUnlock_(pin, pinEl);
+    return;
+  }
   google.script.run
     .withSuccessHandler(res => {
       PIN_CHECKING = false;
@@ -2082,6 +2247,7 @@ function unlockApp() {
       if (ok) {
         if (res && res.token) setSessionToken(res.token);
         sessionStorage.setItem('att_unlocked', '1');
+        saveOfflinePinHash_(pin);
         document.getElementById('pin-err').textContent = '';
         showApp();
       } else {
@@ -2091,6 +2257,10 @@ function unlockApp() {
       }
     })
     .withFailureHandler(err => {
+      if (isNetworkError(err)) {
+        tryOfflineUnlock_(pin, pinEl, 'Network unreachable & offline PIN did not match.');
+        return;
+      }
       PIN_CHECKING = false;
       setLoginPop(false);
       document.getElementById('pin-err').textContent = (err && err.message) || 'Error.';
@@ -2107,9 +2277,12 @@ function showApp() {
   if (cached && Array.isArray(cached.classes) && cached.classes.length && Array.isArray(cached.periods) && cached.periods.length) {
     CONFIG = Object.assign({ todaySubmittedMap: {}, lastUndo: null }, cached);
     PERIODS = cached.periods;
-    applyLogo(cached.logo);
+    if (Array.isArray(cached.frozenSpells)) {
+      FROZEN_SPELLS = cached.frozenSpells;
+      saveLocalFrozenSpells();
+    }
     initSelectors(); renderSubjectsManager(); populateSettingsForm();
-    renderAllTimetableViews(cached.timetable || { rows: [], image: '' });
+    renderAllTimetableViews(cached.timetable || { rows: [] });
     applyCurrentTimetableIfMatching();
     renderPeriods();
     if (PERIOD_TIMER_ID) clearInterval(PERIOD_TIMER_ID);
@@ -2121,28 +2294,34 @@ function showApp() {
     setLoading(true);
   }
 
-  const clientAssetsVer = (cached && cached.assetsVersion && (cached.logo || (cached.timetable && cached.timetable.image))) ? cached.assetsVersion : '';
+  if (!navigator.onLine || !getSessionToken()) {
+    setLoading(false);
+    return;
+  }
+
   google.script.run
     .withSuccessHandler(cfg => {
-      if (cfg.assetsUnchanged && cached) {
-        if (!cfg.logo && cached.logo) cfg.logo = cached.logo;
-        if (cfg.timetable && !cfg.timetable.image && cached.timetable && cached.timetable.image) {
-          cfg.timetable.image = cached.timetable.image;
-        }
+      const prevCachedDay = (cached && cached.today) || LAST_KNOWN_TODAY;
+      const localToday = getClientTodayISO();
+      CONFIG = cfg;
+      if (localToday > (CONFIG.today || '')) CONFIG.today = localToday;
+      PERIODS = cfg.periods;
+      if (Array.isArray(cfg.frozenSpells)) {
+        FROZEN_SPELLS = cfg.frozenSpells;
+        saveLocalFrozenSpells();
+        renderFrozenSpellsList();
       }
-      CONFIG = cfg; PERIODS = cfg.periods;
       saveRosterCache(cfg);
-      applyLogo(cfg.logo);
-      const keepUserTab = hydrated && CURRENT_SCREEN !== 'take';
       if (!hydrated) {
         initSelectors();
         applyCurrentTimetableIfMatching();
         pushNavState('take');
       } else {
-        refreshSubmittedBadges();
+        if (prevCachedDay !== localToday) rollDateForwardIfNeeded_(prevCachedDay);
+        else refreshSubmittedBadges();
       }
       renderSubjectsManager(); populateSettingsForm();
-      updateUndoBanner(cfg.lastUndo); renderAllTimetableViews(cfg.timetable || { rows: [], image: '' });
+      updateUndoBanner(cfg.lastUndo); renderAllTimetableViews(cfg.timetable || { rows: [] });
       renderPeriods();
       if (PERIOD_TIMER_ID) clearInterval(PERIOD_TIMER_ID);
       PERIOD_TIMER_ID = setInterval(renderPeriods, 60000);
@@ -2153,18 +2332,7 @@ function showApp() {
       setLoading(false);
       if (!hydrated) onServerError(err);
     })
-    .facultyCall(getSessionToken(), 'getInitialConfig', [clientAssetsVer]);
-}
-
-function applyLogo(logoUrl) {
-  if (!logoUrl) return;
-  ['hdr-logo', 'pin-logo'].forEach(id => { const el = document.getElementById(id); if (el) { el.src = logoUrl; el.classList.remove('hidden'); } });
-  try {
-    const prev = JSON.parse(localStorage.getItem('vmtw_sf_boot_cache') || '{}');
-    prev.logo = logoUrl;
-    if (CONFIG && CONFIG.settings && CONFIG.settings.creditLine) prev.creditLine = CONFIG.settings.creditLine;
-    localStorage.setItem('vmtw_sf_boot_cache', JSON.stringify(prev));
-  } catch (e) {}
+    .facultyCall(getSessionToken(), 'getInitialConfig', []);
 }
 
 function setLoading(flag) { document.getElementById('loader').classList.toggle('hidden', !flag); }
@@ -2179,10 +2347,11 @@ function initSelectors() {
   const brOpts = CONFIG.branches.map(b => `<option value="${escAttr(b)}">${escHtml(b)}</option>`).join('');
   document.getElementById('sel-class').innerHTML = takeOpts;
   ['ds-class', 'reg-class', 'rep-class'].forEach(id => { document.getElementById(id).innerHTML = allClsOpts; });
-  const odClsEl = document.getElementById('od-class');
-  if (odClsEl) odClsEl.innerHTML = '<option value="ALL">All Subjects (College-Wide)</option>' + allClsOpts;
   ['sel-branch', 'ds-branch', 'reg-branch', 'rep-branch'].forEach(id => { document.getElementById(id).innerHTML = brOpts; });
-  ['sel-date', 'ds-date', 'od-date'].forEach(id => { const el = document.getElementById(id); if (el) { el.value = CONFIG.today; el.max = CONFIG.today; } });
+  const localToday = getClientTodayISO();
+  LAST_KNOWN_TODAY = localToday;
+  CONFIG.today = localToday;
+  ['sel-date', 'ds-date'].forEach(id => { const el = document.getElementById(id); if (el) { el.value = localToday; el.max = localToday; } });
   syncAllDateDisplays();
   onDateChange(false); onClassChange(false); ['ds', 'reg', 'rep'].forEach(p => onGenericClassChange(p));
   IS_INIT = false;
@@ -2491,8 +2660,8 @@ function startRollCall(overrideParams) {
   google.script.run
     .withSuccessHandler(res => {
       setLoading(false);
-      STATE.params = params; STATE.students = res.students.map(s => ({ ...s, isMakeup: false }));
-      STATE.makeupPool = res.makeupPool || []; STATE.statuses = {};
+      STATE.params = params; STATE.students = res.students.map(s => ({ ...s }));
+      STATE.statuses = {};
       STATE.prevPeriod = res.prevPeriod; STATE.prevStatuses = res.prevStatuses || {};
       STATE.existingSessionKey = res.existing ? res.sessionKey : null;
       STATE.students.forEach(s => { STATE.statuses[s.rollNo] = 'P'; });
@@ -2500,7 +2669,6 @@ function startRollCall(overrideParams) {
         document.getElementById('sel-hours').value = String(res.existing.hours);
         document.getElementById('inp-topic').value = res.existing.topic || '';
         Object.assign(STATE.statuses, res.existing.statuses);
-        (res.existing.makeups || []).forEach(m => { if (!STATE.students.some(s => s.rollNo === m.rollNo)) STATE.students.push({ rollNo: m.rollNo, name: m.name, isMakeup: true }); });
       }
       document.getElementById('rc-search').value = '';
       openRollCallUI(); saveDraft();
@@ -2531,13 +2699,6 @@ function openRollCallUI() {
   const prevBtn = document.getElementById('btn-copy-prev');
   if (STATE.prevPeriod) { prevBtn.classList.remove('hidden'); prevBtn.textContent = `Copy ${STATE.prevPeriod}`; }
   else prevBtn.classList.add('hidden');
-
-  const muBox = document.getElementById('makeup-box');
-  if (cls.type === 'lab' && STATE.makeupPool.length > 0) {
-    muBox.classList.remove('hidden');
-    document.getElementById('sel-makeup').innerHTML = '<option value="">Select cross-batch student…</option>' +
-      STATE.makeupPool.map(s => `<option value="${escAttr(s.rollNo)}">${escHtml(shortRoll(s.rollNo))} - ${escHtml(formatShortName(s.name))} (${escHtml(s.batch)})</option>`).join('');
-  } else muBox.classList.add('hidden');
 
   const sw = document.getElementById('rc-search-wrap'); if (sw) sw.classList.add('hidden'); const sb = document.getElementById('btn-rc-search-tog'); if (sb) sb.classList.remove('active'); updateToolbarUI(); renderRollGrid();
 }
@@ -2575,7 +2736,7 @@ function renderRollGrid() {
   grid.innerHTML = list.length ? list.map(s => {
     const st = STATE.statuses[s.rollNo] || 'P';
     return `<div class="st-card ${st === 'A' ? 'absent' : (st === 'OD' ? 'od' : '')}" id="card-${escAttr(s.rollNo)}" data-roll="${escAttr(s.rollNo)}" onclick="tapStudent(this.dataset.roll)">
-      ${s.isMakeup ? '<span class="st-badge mu">MU</span>' : ''}${isLE(s.rollNo) ? '<span class="st-badge">LE</span>' : ''}
+      ${isLE(s.rollNo) ? '<span class="st-badge">LE</span>' : ''}
       <div class="st-roll">${escHtml(shortRoll(s.rollNo))}</div>
       ${STATE.namesOn ? `<div class="st-name">${escHtml(formatShortName(s.name))}</div>` : ''}
       <div class="st-status-tag">${st === 'A' ? 'ABSENT' : (st === 'OD' ? 'OD' : '')}</div></div>`;
@@ -2634,13 +2795,6 @@ function markAll(status) {
   }, status === 'P' ? 'All Present' : 'All Absent', status === 'P' ? 'btn-green' : 'btn-red');
 }
 
-function addMakeupStudent() {
-  const roll = document.getElementById('sel-makeup').value;
-  if (!roll || STATE.students.some(s => s.rollNo === roll)) return;
-  const found = STATE.makeupPool.find(s => s.rollNo === roll);
-  if (found) { STATE.students.push({ ...found, isMakeup: true }); STATE.statuses[found.rollNo] = 'P'; renderRollGrid(); saveDraft(); showToast('Make-up student added', 'success'); }
-}
-
 function updateCounts() {
   let p = 0, a = 0, od = 0;
   STATE.students.forEach(s => { const st = STATE.statuses[s.rollNo] || 'P'; if (st === 'P') p++; else if (st === 'A') a++; else if (st === 'OD') od++; });
@@ -2652,26 +2806,26 @@ function updateCounts() {
 
 function saveDraft() {
   if (!STATE.params) return;
-  sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
-    params: STATE.params, students: STATE.students, makeupPool: STATE.makeupPool,
+  localStorage.setItem(DRAFT_KEY, JSON.stringify({
+    params: STATE.params, students: STATE.students,
     statuses: STATE.statuses, existingSessionKey: STATE.existingSessionKey,
     hours: document.getElementById('sel-hours').value, topic: document.getElementById('inp-topic').value
   }));
   document.getElementById('dot-draft').classList.remove('hidden');
 }
 function checkDraft() {
-  const has = Boolean(sessionStorage.getItem(DRAFT_KEY));
+  const has = Boolean(localStorage.getItem(DRAFT_KEY));
   document.getElementById('draft-banner').classList.toggle('hidden', !has);
   updateOfflineUI();
 }
 function restoreDraft() {
-  const raw = sessionStorage.getItem(DRAFT_KEY); if (!raw) return;
+  const raw = localStorage.getItem(DRAFT_KEY); if (!raw) return;
   const d = JSON.parse(raw);
-  Object.assign(STATE, { params: d.params, students: d.students, makeupPool: d.makeupPool || [], statuses: d.statuses, existingSessionKey: d.existingSessionKey });
+  Object.assign(STATE, { params: d.params, students: d.students, statuses: d.statuses, existingSessionKey: d.existingSessionKey });
   document.getElementById('sel-hours').value = d.hours || '1'; document.getElementById('inp-topic').value = d.topic || '';
   document.getElementById('draft-banner').classList.add('hidden'); openRollCallUI();
 }
-function discardDraft() { sessionStorage.removeItem(DRAFT_KEY); checkDraft(); }
+function discardDraft() { localStorage.removeItem(DRAFT_KEY); checkDraft(); }
 
 function openConfirm() {
   if (!STATE.students.length) { showModal('Empty List', 'No students loaded for this class.'); return; }
@@ -2737,7 +2891,7 @@ function commitSave(forceOverwrite) {
     ...STATE.params, hours: Number(document.getElementById('sel-hours').value),
     topic: document.getElementById('inp-topic').value.trim(),
     overwrite: Boolean(forceOverwrite || STATE.existingSessionKey || STATE.params.allowEdit),
-    records: STATE.students.map(s => ({ rollNo: s.rollNo, name: s.name, status: STATE.statuses[s.rollNo] || 'P', isMakeup: Boolean(s.isMakeup) }))
+    records: STATE.students.map(s => ({ rollNo: s.rollNo, name: s.name, status: STATE.statuses[s.rollNo] || 'P', }))
   };
 
   if (!navigator.onLine) {
@@ -2749,16 +2903,20 @@ function commitSave(forceOverwrite) {
   google.script.run
     .withSuccessHandler(res => {
       btn.disabled = false;
-      if (res.status === 'duplicate') {
+      if (res && res.status === 'duplicate') {
         btn.textContent = 'Submit Attendance';
         confirmModal('Already Exists', res.message + ' Overwrite it?', () => commitSave(true), 'Overwrite', 'btn-red');
         return;
       }
+      if (!res || res.status !== 'ok') {
+        btn.textContent = STATE.existingSessionKey ? 'Update Attendance' : 'Submit Attendance';
+        showModal('Submission Not Confirmed', 'Server returned an unexpected response. Your marks are still open — please tap Submit again.');
+        return;
+      }
       if (DRAFT_TIMER) { clearTimeout(DRAFT_TIMER); DRAFT_TIMER = null; }
-      sessionStorage.removeItem(DRAFT_KEY);
+      localStorage.removeItem(DRAFT_KEY);
       resetTakeTransientInputs();
       recordLocalSubmitted(payload);
-      if (res.rebuildJob) triggerBackgroundRebuild(res.rebuildJob);
       showPopConfirm(STATE.existingSessionKey ? 'Attendance Updated!' : 'Attendance Submitted!', `${(CONFIG.classes.find(c=>c.id===payload.classId)||{}).label || ''} • Sec ${payload.section} • ${payload.period}`);
       backToSetup(); refreshSubmittedBadges();
     })
@@ -2785,7 +2943,7 @@ function deleteCurrentEntry() {
     () => {
       setLoading(true);
       google.script.run.withSuccessHandler(res => {
-        setLoading(false); sessionStorage.removeItem(DRAFT_KEY);
+        setLoading(false); localStorage.removeItem(DRAFT_KEY);
         if (res.todaySubmittedMap && CONFIG) CONFIG.todaySubmittedMap = res.todaySubmittedMap;
         if (res.undoLabel) updateUndoBanner({ label: res.undoLabel });
         showToast('Entry deleted', 'success'); backToSetup(); refreshSubmittedBadges();
@@ -3127,7 +3285,7 @@ function loadRegister() {
     const expWrap = document.getElementById('reg-export-links');
     const pdfLink = document.getElementById('reg-pdf-link');
     const hintEl = document.getElementById('reg-batch-hint');
-    const hasData = Boolean(data.colMeta.length || data.hasMakeupCol);
+    const hasData = Boolean(data.colMeta.length);
     const hasDateFilter = Boolean(params.startDate || params.endDate);
 
     if (!hasData) {
@@ -3155,23 +3313,19 @@ function loadRegister() {
       }
     }
 
-    const hasMu = Boolean(data.hasMakeupCol);
     const dateTh = data.colMeta.map(c => `<th>${escHtml(c.shortDate)}</th>`).join('');
     const perTh = data.colMeta.map(c => `<th>${escHtml(c.period)}${data.meta.batch === 'ALL' && c.batch && c.batch !== 'ALL' ? '<br><small>' + escHtml(c.batch) + '</small>' : ''}</th>`).join('');
     const seqTh = data.colMeta.map(c => `<th>${escHtml(c.seq)}</th>`).join('');
-    const muTh = hasMu ? `<th rowspan="3" style="background:#ede9fe; color:#5b21b6;">MU</th>` : '';
     const bodyRows = data.rows.map(r => {
-      const muCell = hasMu ? `<td class="${r.muHours > 0 ? 'cell-MU' : ''}">${r.muHours > 0 ? ('+' + r.muHours) : ''}</td>` : '';
       const pctStr = (r.held === 0 || r.pct === null) ? '-' : (r.pct + '%');
-      return `<tr><td>${r.sl}</td><td>${escHtml(r.rollNo)}</td><td class="text-left">${escHtml(r.name)}</td>${r.cells.map(c => `<td class="cell-${escAttr(c.st)}">${escHtml(c.val)}</td>`).join('')}${muCell}<td><strong>${r.attended}/${r.held}</strong></td><td><strong>${pctStr}</strong></td></tr>`;
+      return `<tr><td>${r.sl}</td><td>${escHtml(r.rollNo)}</td><td class="text-left">${escHtml(r.name)}</td>${r.cells.map(c => `<td class="cell-${escAttr(c.st)}">${escHtml(c.val)}</td>`).join('')}<td><strong>${r.attended}/${r.held}</strong></td><td><strong>${pctStr}</strong></td></tr>`;
     }).join('');
-    const totCells = data.colTotals.map(t => `<td><strong>${t}</strong></td>`).join('') + (hasMu ? `<td><strong>${data.totalMakeupStudents || 0}</strong></td>` : '');
-    const logoImg = data.logo && /^data:image\//i.test(data.logo) ? `<img src="${escAttr(data.logo)}" style="height:36px; width:36px; border-radius:50%; object-fit:cover; margin-bottom:4px;">` : '';
-    const footNote = hasMu ? '* = On-Duty (OD) | MU = Make-Up Hrs' : '* = On-Duty (OD)';
+    const totCells = data.colTotals.map(t => `<td><strong>${t}</strong></td>`).join('');
+    const logoImg = '<img src="./icon.png" style="height:36px; width:36px; border-radius:50%; object-fit:cover; margin-bottom:4px;">';
 
     out.innerHTML = `<div class="reg-header">${logoImg}<h3>${escHtml(data.settings.collegeName)}</h3><p><strong>ATTENDANCE REGISTER</strong> — ${escHtml(data.settings.deptName)}</p><p>AY: ${escHtml(data.settings.academicYear)} | Class: <strong>${escHtml(data.meta.classLabel)}</strong> | ${escHtml(data.meta.branch)} Sec ${escHtml(data.meta.section)}${data.meta.batch !== 'ALL' ? ' (' + escHtml(data.meta.batch) + ')' : ''}</p></div>
-      <div class="table-wrap"><table><thead><tr><th rowspan="3">Sl</th><th rowspan="3">Roll No</th><th rowspan="3">Name</th>${dateTh}${muTh}<th rowspan="3">Att</th><th rowspan="3">%</th></tr><tr>${perTh}</tr><tr>${seqTh}</tr></thead><tbody>${bodyRows}<tr><td colspan="3" class="text-left"><strong>Total Present</strong></td>${totCells}<td colspan="2"></td></tr></tbody></table></div>
-      <div style="display:flex; justify-content:space-between; margin-top:14px; font-size:0.75rem; font-weight:700;"><span>${footNote}</span><span>Faculty Sign: ____________</span><span>HOD Sign: ____________</span></div>`;
+      <div class="table-wrap"><table><thead><tr><th rowspan="3">Sl</th><th rowspan="3">Roll No</th><th rowspan="3">Name</th>${dateTh}<th rowspan="3">Att</th><th rowspan="3">%</th></tr><tr>${perTh}</tr><tr>${seqTh}</tr></thead><tbody>${bodyRows}<tr><td colspan="3" class="text-left"><strong>Total Present</strong></td>${totCells}<td colspan="2"></td></tr></tbody></table></div>
+      <div style="display:flex; justify-content:space-between; margin-top:14px; font-size:0.75rem; font-weight:700;"><span>* = On-Duty (OD)</span><span>Faculty Sign: ____________</span><span>HOD Sign: ____________</span></div>`;
 
     const topics = data.colMeta.filter(c => c.topic);
     if (topics.length) { tOut.classList.remove('hidden'); tOut.innerHTML = `<div class="section-head">Topics Covered</div><div class="table-wrap"><table><thead><tr><th>Hrs</th><th>Date</th><th>Period</th><th>Topic</th></tr></thead><tbody>${topics.map(t => `<tr><td>${t.seq}</td><td>${escHtml(formatDateDMY(t.date))}</td><td>${escHtml(t.period)}</td><td class="text-left">${escHtml(t.topic)}</td></tr>`).join('')}</tbody></table></div>`; }
@@ -3207,7 +3361,7 @@ function renderReportRows() {
   el.innerHTML = rows.map(s => {
     const waNum = formatWaPhone(s.parentMobile);
     const msg = encodeURIComponent(`Dear Parent, your ward ${s.name} (${s.rollNo}) has ${s.pct}% attendance (${s.attended}/${s.held} hrs) in ${cls.label}. Please ensure regular attendance.`);
-    return `<div class="report-row"><div style="min-width:0;"><div style="font-size:0.86rem;"><span class="link-roll" data-roll="${escAttr(s.rollNo)}" onclick="openStudentProfile(this.dataset.roll)">${escHtml(formatDisplayRoll(s.rollNo))}</span> • <strong>${escHtml(formatShortName(s.name))}</strong> ${s.consecAbsent >= 3 ? `<span class="band-pill band-Detention">${s.consecAbsent}d Absent</span>` : ''}</div><div style="font-size:0.75rem; color:var(--muted);">${s.attended}/${s.held} hrs${s.muHours ? ' (+' + s.muHours + 'h MU)' : ''} • <strong>${s.held ? s.pct + '%' : 'N/A'}</strong> <span class="band-pill band-${escAttr(s.band)}">${escHtml(s.band)}</span>${(() => { const lim = (CONFIG && CONFIG.settings && Number(CONFIG.settings.condonationLimit)) || 75; if (s.held > 0 && s.pct < lim && lim < 100) { const need = Math.max(0, Math.ceil((lim * s.held - 100 * s.attended) / (100 - lim))); return need > 0 ? ` • <strong style="color:var(--red);">Need +${need} cls for ${lim}%</strong>` : ''; } return ''; })()}</div></div>${waNum ? `<a href="https://wa.me/${escAttr(waNum)}?text=${escAttr(msg)}" target="_blank" rel="noopener" class="btn btn-green btn-sm">Parent WA</a>` : ''}</div>`;
+    return `<div class="report-row"><div style="min-width:0;"><div style="font-size:0.86rem;"><span class="link-roll" data-roll="${escAttr(s.rollNo)}" onclick="openStudentProfile(this.dataset.roll)">${escHtml(formatDisplayRoll(s.rollNo))}</span> • <strong>${escHtml(formatShortName(s.name))}</strong> ${s.consecAbsent >= 3 ? `<span class="band-pill band-Detention">${s.consecAbsent}d Absent</span>` : ''}</div><div style="font-size:0.75rem; color:var(--muted);">${s.attended}/${s.held} hrs • <strong>${s.held ? s.pct + '%' : 'N/A'}</strong> <span class="band-pill band-${escAttr(s.band)}">${escHtml(s.band)}</span>${(() => { const lim = (CONFIG && CONFIG.settings && Number(CONFIG.settings.condonationLimit)) || 75; if (s.held > 0 && s.pct < lim && lim < 100) { const need = Math.max(0, Math.ceil((lim * s.held - 100 * s.attended) / (100 - lim))); return need > 0 ? ` • <strong style="color:var(--red);">Need +${need} cls for ${lim}%</strong>` : ''; } return ''; })()}</div></div>${waNum ? `<a href="https://wa.me/${escAttr(waNum)}?text=${escAttr(msg)}" target="_blank" rel="noopener" class="btn btn-green btn-sm">Parent WA</a>` : ''}</div>`;
   }).join('');
 }
 
@@ -3327,24 +3481,14 @@ function openStudentProfile(rollNo) {
   document.getElementById('profile-modal').classList.remove('hidden');
   pushNavState('profile-modal');
 
-  const memPhoto = DIR_PHOTO_CACHE[normRoll] || '';
-  (memPhoto ? Promise.resolve(memPhoto) : photoDbGet(normRoll)).then(cachedPhoto => {
-    if (cachedPhoto) DIR_PHOTO_CACHE[normRoll] = cachedPhoto;
-    google.script.run.withSuccessHandler(data => {
-      if (data.photoDataUrl && /^data:image\//i.test(data.photoDataUrl)) {
-        DIR_PHOTO_CACHE[normRoll] = data.photoDataUrl;
-        photoDbSet(normRoll, data.photoDataUrl);
-      } else if (cachedPhoto) {
-        data.photoDataUrl = cachedPhoto;
-      }
-      const st = data.student, waNum = formatWaPhone(st.parentMobile);
+  google.script.run.withSuccessHandler(data => {
+    const st = data.student, waNum = formatWaPhone(st.parentMobile);
     const waMsg = encodeURIComponent(`Dear Parent, attendance update from ${data.settings.collegeName}: ${st.name} (${st.rollNo}) has ${data.overallPct}% overall attendance (${data.totAtt}/${data.totHeld} hrs).`);
+    const initials = (st.name || 'S').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
     document.getElementById('profile-modal-body').innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
         <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-          ${data.photoDataUrl && /^data:image\//i.test(data.photoDataUrl)
-            ? `<img src="${escAttr(data.photoDataUrl)}" alt="Photo" title="Tap to enlarge" data-name="${escAttr(st.name)}" data-roll="${escAttr(st.rollNo)}" onclick="openPhotoModal(this.src, this.dataset.name, this.dataset.roll)" style="width:54px; height:54px; border-radius:50%; object-fit:cover; border:2px solid var(--primary); flex-shrink:0; background:#fff; cursor:pointer;">`
-            : `<div style="width:54px; height:54px; border-radius:50%; background:rgba(79,70,229,0.14); color:var(--primary); font-weight:800; font-size:1.05rem; display:flex; align-items:center; justify-content:center; flex-shrink:0; border:1px solid var(--border);">${escHtml((st.name || 'S').split(/\s+/).filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase())}</div>`}
+          <div style="width:46px; height:46px; border-radius:50%; background:var(--pill-bg); color:var(--accent-text); font-weight:800; font-size:0.95rem; display:flex; align-items:center; justify-content:center; flex-shrink:0; border:1px solid var(--pill-border);">${escHtml(initials)}</div>
           <div style="min-width:0;">
             <strong style="display:block; line-height:1.25;">${escHtml(st.name)}</strong>
             <div style="font-size:0.76rem; color:var(--muted); margin-top:2px;">${escHtml(st.rollNo)} • ${escHtml(st.branch)} ${escHtml(st.yearSem)} Sec ${escHtml(st.section)}${st.batch ? ' (' + escHtml(st.batch) + ')' : ''}</div>
@@ -3354,291 +3498,14 @@ function openStudentProfile(rollNo) {
       </div>
       <div class="grid-2"><div class="stat-card stat-p"><h4>Attended</h4><p>${data.totAtt}/${data.totHeld}</p></div><div class="stat-card ${data.overallBand === 'Detention' ? 'stat-a' : (data.overallBand === 'Condonation' ? 'stat-c' : 'stat-p')}"><h4>Overall</h4><p>${data.overallPct}%</p></div></div>
       ${waNum ? `<a href="https://wa.me/${escAttr(waNum)}?text=${escAttr(waMsg)}" target="_blank" rel="noopener" class="btn btn-green" style="margin-bottom:10px;">Notify Parent on WhatsApp</a>` : ''}
-      <label>Subject-Wise</label><div class="table-wrap" style="margin-bottom:10px;"><table><thead><tr><th>Subject</th><th>Att/Held</th><th>%</th><th>Band</th></tr></thead><tbody>${data.subjects.map(s => `<tr><td class="text-left">${escHtml(s.subject)}</td><td>${s.attended}/${s.held}${s.muHours ? ' <small style="color:#6d28d9;">(+' + s.muHours + ' MU)</small>' : ''}</td><td><strong>${s.pct}%</strong></td><td><span class="band-pill band-${escAttr(s.band)}">${escHtml(s.band)}</span></td></tr>`).join('') || '<tr><td colspan="4">No records</td></tr>'}</tbody></table></div>
+      <label>Subject-Wise</label><div class="table-wrap" style="margin-bottom:10px;"><table><thead><tr><th>Subject</th><th>Att/Held</th><th>%</th><th>Band</th></tr></thead><tbody>${data.subjects.map(s => `<tr><td class="text-left">${escHtml(s.subject)}</td><td>${s.attended}/${s.held}</td><td><strong>${s.pct}%</strong></td><td><span class="band-pill band-${escAttr(s.band)}">${escHtml(s.band)}</span></td></tr>`).join('') || '<tr><td colspan="4">No records</td></tr>'}</tbody></table></div>
       <label>Dates Absent (${data.absentDates.length})</label><div class="table-wrap"><table><thead><tr><th>Date</th><th>Period</th><th>Subject</th></tr></thead><tbody>${data.absentDates.slice(0, 20).map(a => `<tr><td>${escHtml(formatDateDMY(a.date))}</td><td>${escHtml(a.period)}</td><td class="text-left">${escHtml(a.subject)}</td></tr>`).join('') || '<tr><td colspan="3">Zero absences!</td></tr>'}</tbody></table></div>`;
     document.getElementById('profile-modal').classList.remove('hidden');
-    pushNavState('profile-modal');
-    }).withFailureHandler(err => { closeProfileModal(); onServerError(err); }).facultyCall(getSessionToken(), 'getStudentProfile', [rollNo, Boolean(cachedPhoto)]);
-  });
+  }).withFailureHandler(err => { closeProfileModal(); onServerError(err); }).facultyCall(getSessionToken(), 'getStudentProfile', [rollNo]);
 }
 function closeProfileModal() { document.getElementById('profile-modal').classList.add('hidden'); }
 
-/* ==================== PHOTO LIGHTBOX & STUDENT DIRECTORY ==================== */
-
-const PHOTO_DB_NAME = 'vmtw_att_photos_v1';
-const PHOTO_STORE = 'photos';
-let PHOTO_DB_PROMISE = null;
-
-function openPhotoDb() {
-  if (PHOTO_DB_PROMISE) return PHOTO_DB_PROMISE;
-  PHOTO_DB_PROMISE = new Promise(resolve => {
-    try {
-      if (!window.indexedDB) { resolve(null); return; }
-      const req = indexedDB.open(PHOTO_DB_NAME, 1);
-      req.onupgradeneeded = e => {
-        const db = e.target.result;
-        if (!db.objectStoreNames.contains(PHOTO_STORE)) db.createObjectStore(PHOTO_STORE);
-      };
-      req.onsuccess = e => resolve(e.target.result);
-      req.onerror = () => resolve(null);
-    } catch (e) { resolve(null); }
-  });
-  return PHOTO_DB_PROMISE;
-}
-
-function photoDbGet(roll) {
-  return openPhotoDb().then(db => new Promise(resolve => {
-    if (!db) { resolve(''); return; }
-    try {
-      const req = db.transaction(PHOTO_STORE, 'readonly').objectStore(PHOTO_STORE).get(roll);
-      req.onsuccess = () => resolve(req.result || '');
-      req.onerror = () => resolve('');
-    } catch (e) { resolve(''); }
-  }));
-}
-
-function photoDbSet(roll, dataUrl) {
-  if (!roll || !dataUrl) return Promise.resolve();
-  return openPhotoDb().then(db => new Promise(resolve => {
-    if (!db) { resolve(); return; }
-    try {
-      const tx = db.transaction(PHOTO_STORE, 'readwrite');
-      tx.objectStore(PHOTO_STORE).put(dataUrl, roll);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
-    } catch (e) { resolve(); }
-  }));
-}
-
-function photoDbClear() {
-  return openPhotoDb().then(db => new Promise(resolve => {
-    if (!db) { resolve(); return; }
-    try {
-      const tx = db.transaction(PHOTO_STORE, 'readwrite');
-      tx.objectStore(PHOTO_STORE).clear();
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
-    } catch (e) { resolve(); }
-  }));
-}
-
-let DIR_STUDENTS = null;
-let DIR_PHOTO_CACHE = {};
-let DIR_PHOTO_FETCH_SEQ = 0;
-
-function openPhotoModal(src, name, rollNo) {
-  if (!src || !/^data:image\//i.test(src)) return;
-  document.getElementById('photo-modal-img').src = src;
-  document.getElementById('photo-modal-name').textContent = name || '';
-  document.getElementById('photo-modal-roll').textContent = rollNo || '';
-  document.getElementById('photo-modal').classList.remove('hidden');
-  pushNavState('photo-modal');
-}
-
-function closePhotoModal() {
-  document.getElementById('photo-modal').classList.add('hidden');
-}
-
-function cleanDialPhone(phone) {
-  const d = String(phone || '').replace(/\D/g, '');
-  if (!d) return '';
-  if (d.length === 10) return '+91' + d;
-  if (d.length === 12 && d.startsWith('91')) return '+' + d;
-  return '+' + d;
-}
-
-function loadDirectory(force) {
-  if (DIR_STUDENTS && !force) {
-    renderDirectory();
-    return;
-  }
-  const listEl = document.getElementById('dir-list');
-  if (listEl) listEl.innerHTML = '<div class="loader">Loading student directory…</div>';
-  google.script.run
-    .withSuccessHandler(res => {
-      DIR_STUDENTS = (res && res.students) || [];
-      if (force) DIR_PHOTO_CACHE = {};
-      populateDirFilters();
-      renderDirectory();
-    })
-    .withFailureHandler(onServerError)
-    .facultyCall(getSessionToken(), 'getStudentDirectory', []);
-}
-
-function populateDirFilters() {
-  const list = DIR_STUDENTS || [];
-  const uniq = fn => Array.from(new Set(list.map(fn).filter(Boolean))).sort();
-  const fill = (id, allLbl, vals) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const prev = el.value;
-    el.innerHTML = `<option value="ALL">${allLbl}</option>` + vals.map(v => `<option value="${escAttr(v)}">${escHtml(v)}</option>`).join('');
-    if (prev && vals.includes(prev)) el.value = prev;
-  };
-  fill('dir-branch', 'All Branches', uniq(s => s.branch));
-  fill('dir-ys', 'All Year-Sems', uniq(s => s.yearSem));
-  fill('dir-sec', 'All Sections', uniq(s => s.section));
-  fill('dir-batch', 'All Batches', uniq(s => s.batch));
-}
-
-function renderDirContactRow(label, rawPhone) {
-  const dial = cleanDialPhone(rawPhone);
-  const wa = formatWaPhone(rawPhone);
-  if (!dial) return '';
-  const disp = String(rawPhone || '').trim();
-  return `<div class="dir-contact-row">
-    <span class="dir-phone-lbl"><small>${escHtml(label)}</small>${escHtml(disp)}</span>
-    <span class="dir-act-group">
-      <a class="dir-act call" href="tel:${escAttr(dial)}">📞 Call</a>
-      <a class="dir-act wa" href="https://wa.me/${escAttr(wa)}" target="_blank" rel="noopener">💬 WA</a>
-      <a class="dir-act sms" href="sms:${escAttr(dial)}">✉️ SMS</a>
-    </span>
-  </div>`;
-}
-
-function renderDirectory() {
-  const listEl = document.getElementById('dir-list');
-  const cntEl = document.getElementById('dir-count');
-  if (!DIR_STUDENTS) { loadDirectory(false); return; }
-
-  const br = (document.getElementById('dir-branch') && document.getElementById('dir-branch').value) || 'ALL';
-  const ys = (document.getElementById('dir-ys') && document.getElementById('dir-ys').value) || 'ALL';
-  const sec = (document.getElementById('dir-sec') && document.getElementById('dir-sec').value) || 'ALL';
-  const bt = (document.getElementById('dir-batch') && document.getElementById('dir-batch').value) || 'ALL';
-  const q = String((document.getElementById('dir-search') && document.getElementById('dir-search').value) || '').trim().toLowerCase();
-
-  const filtered = DIR_STUDENTS.filter(s =>
-    (br === 'ALL' || s.branch === br) &&
-    (ys === 'ALL' || s.yearSem === ys) &&
-    (sec === 'ALL' || s.section === sec) &&
-    (bt === 'ALL' || s.batch === bt) &&
-    (!q || s.rollNo.toLowerCase().includes(q) || s.name.toLowerCase().includes(q))
-  );
-
-  if (cntEl) cntEl.textContent = `Showing ${filtered.length} of ${DIR_STUDENTS.length} active student(s)`;
-  if (!filtered.length) {
-    listEl.innerHTML = '<div class="glass-card" style="text-align:center; color:var(--muted); font-size:0.84rem;">No students match the selected filters.</div>';
-    return;
-  }
-
-  const missingPhotos = [];
-  listEl.innerHTML = filtered.map(s => {
-    const cachedSrc = DIR_PHOTO_CACHE[s.rollNo];
-    if (s.hasPhoto && !cachedSrc) missingPhotos.push(s.rollNo);
-    const initials = (s.name || 'S').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-    const avatarHtml = cachedSrc
-      ? `<img id="dir-img-${escAttr(s.rollNo)}" class="dir-avatar" src="${escAttr(cachedSrc)}" alt="Photo" data-name="${escAttr(s.name)}" data-roll="${escAttr(s.rollNo)}" onclick="openPhotoModal(this.src, this.dataset.name, this.dataset.roll)">`
-      : `<div id="dir-img-${escAttr(s.rollNo)}" class="dir-avatar-init" data-name="${escAttr(s.name)}" data-roll="${escAttr(s.rollNo)}">${escHtml(initials)}</div>`;
-    const stuRow = renderDirContactRow('Student', s.studentMobile);
-    const parRow = renderDirContactRow('Parent', s.parentMobile);
-    const noPhone = (!stuRow && !parRow) ? '<div class="dir-meta" style="margin-top:6px;">No phone numbers saved</div>' : '';
-    return `<div class="dir-card">
-      ${avatarHtml}
-      <div class="dir-info">
-        <div class="dir-name"><span class="link-roll" data-roll="${escAttr(s.rollNo)}" onclick="openStudentProfile(this.dataset.roll)">${escHtml(s.rollNo)}</span> • ${escHtml(s.name)}</div>
-        <div class="dir-meta">${escHtml(s.branch)} ${escHtml(s.yearSem)} • Sec ${escHtml(s.section)}${s.batch ? ' • Batch ' + escHtml(s.batch) : ''}</div>
-        ${stuRow}${parRow}${noPhone}
-      </div>
-    </div>`;
-  }).join('');
-
-  if (missingPhotos.length) {
-    fetchDirPhotosInBatches(missingPhotos, ++DIR_PHOTO_FETCH_SEQ);
-  }
-}
-
-function swapDirAvatar(roll, src) {
-  if (!src || !/^data:image\//i.test(src)) return;
-  const el = document.getElementById('dir-img-' + roll);
-  if (el && el.tagName !== 'IMG') {
-    const img = document.createElement('img');
-    img.id = el.id;
-    img.className = 'dir-avatar';
-    img.src = src;
-    img.alt = 'Photo';
-    img.dataset.name = el.dataset.name || '';
-    img.dataset.roll = roll;
-    img.onclick = function() { openPhotoModal(this.src, this.dataset.name, this.dataset.roll); };
-    el.replaceWith(img);
-  }
-}
-
-function fetchDirPhotosInBatches(rolls, seq) {
-  Promise.all(rolls.map(r => photoDbGet(r).then(src => ({ roll: r, src })))).then(results => {
-    if (seq !== DIR_PHOTO_FETCH_SEQ) return;
-    const toFetch = [];
-    results.forEach(item => {
-      if (item.src) {
-        DIR_PHOTO_CACHE[item.roll] = item.src;
-        swapDirAvatar(item.roll, item.src);
-      } else {
-        toFetch.push(item.roll);
-      }
-    });
-    if (!toFetch.length) return;
-    const BATCH_SIZE = 15;
-    let offset = 0;
-    function nextChunk() {
-      if (seq !== DIR_PHOTO_FETCH_SEQ || offset >= toFetch.length) return;
-      const chunk = toFetch.slice(offset, offset + BATCH_SIZE);
-      offset += BATCH_SIZE;
-      google.script.run
-        .withSuccessHandler(map => {
-          if (seq !== DIR_PHOTO_FETCH_SEQ) return;
-          Object.keys(map || {}).forEach(roll => {
-            const src = map[roll];
-            if (!src || !/^data:image\//i.test(src)) return;
-            DIR_PHOTO_CACHE[roll] = src;
-            photoDbSet(roll, src);
-            swapDirAvatar(roll, src);
-          });
-          if (offset < toFetch.length) nextChunk();
-        })
-        .withFailureHandler(() => {})
-        .facultyCall(getSessionToken(), 'getStudentPhotosBatch', [chunk]);
-    }
-    nextChunk();
-  });
-}
-
 /* ==================== TIMETABLE, LOGO, SUBJECTS, CSV, STUDENTS & BACKUP ==================== */
-
-function compressImage(file, maxW, quality, cb) {
-  const reader = new FileReader();
-  reader.onload = e => {
-    const img = new Image();
-    img.onload = () => {
-      const scale = Math.min(1, maxW / img.width);
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      cb(canvas.toDataURL('image/jpeg', quality));
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-function handleLogoUpload() {
-  const f = document.getElementById('logo-file').files[0];
-  if (!f) { showToast('Select an image first', 'error'); return; }
-  compressImage(f, 160, 0.85, dataUrl => {
-    setLoading(true);
-    google.script.run.withSuccessHandler(res => { setLoading(false); applyLogo(res.logo); showToast('Logo updated!', 'success'); })
-      .withFailureHandler(onServerError).facultyCall(getSessionToken(), 'saveCollegeLogo', [dataUrl]);
-  });
-}
-
-function handleTimetableImg() {
-  const f = document.getElementById('tt-img-file').files[0];
-  if (!f) { showToast('Select a timetable photo first', 'error'); return; }
-  compressImage(f, 700, 0.72, dataUrl => {
-    setLoading(true);
-    google.script.run.withSuccessHandler(() => { setLoading(false); showToast('Timetable photo saved!', 'success'); loadTimetableViewer(); })
-      .withFailureHandler(onServerError).facultyCall(getSessionToken(), 'saveTimetableImage', [dataUrl]);
-  });
-}
 
 function handleTimetableCsv() {
   const f = document.getElementById('tt-csv-file').files[0];
@@ -3792,7 +3659,6 @@ function renderAllTimetableViews(data) {
   const dailyEl = document.getElementById('daily-tt-viewer');
   const modalEl = document.getElementById('tt-modal-body');
   if (setupEl) setupEl.innerHTML = buildTimetableHtml(data, 'No timetable uploaded yet. Upload a CSV or photo below.');
-  if (dailyEl) dailyEl.innerHTML = buildTimetableHtml(data, 'No timetable uploaded yet. Tap Upload / Edit above.');
   if (modalEl) modalEl.innerHTML = buildTimetableHtml(data, 'No timetable uploaded yet. Go to Setup → My Timetable to upload a CSV or photo.');
   renderNextClassChip();
 }
@@ -3814,21 +3680,6 @@ function openTimetableModal() {
 
 function closeTimetableModal() {
   document.getElementById('tt-modal').classList.add('hidden');
-}
-
-function switchDailySub(mode) {
-  document.getElementById('dsub-summary').classList.toggle('active', mode === 'summary');
-  document.getElementById('dsub-timetable').classList.toggle('active', mode === 'timetable');
-  document.getElementById('daily-summary-pane').classList.toggle('hidden', mode !== 'summary');
-  document.getElementById('daily-timetable-pane').classList.toggle('hidden', mode !== 'timetable');
-  if (mode === 'timetable') {
-    if (!CONFIG) {
-      const dailyEl = document.getElementById('daily-tt-viewer');
-      if (dailyEl) dailyEl.innerHTML = '<div style="text-align:center; padding:16px; font-size:0.84rem; color:var(--muted); font-weight:700;">⏳ Loading timetable…</div>';
-    } else {
-      renderAllTimetableViews(CONFIG.timetable || { rows: [], image: '' });
-    }
-  }
 }
 
 function parseMasterList(str, fallback) {
@@ -4063,52 +3914,6 @@ function toggleStudentUI(rollNo, newStatus) {
   }).withFailureHandler(onServerError).facultyCall(getSessionToken(), 'toggleStudentStatus', [rollNo, newStatus]);
 }
 
-function submitBulkOd() {
-  const payload = {
-    classId: document.getElementById('od-class') ? document.getElementById('od-class').value : 'ALL',
-    date: document.getElementById('od-date').value,
-    period: document.getElementById('od-period').value,
-    rollNumbers: document.getElementById('od-rolls').value,
-    reason: document.getElementById('od-reason').value
-  };
-  if (payload.classId && payload.classId !== 'ALL') {
-    const _cls = (CONFIG && CONFIG.classes || []).find(c => c.id === payload.classId);
-    if (_cls && blockIfFrozen(payload.date, _cls.yearSem, 'apply Bulk OD')) return;
-  } else {
-    const _frzList = (FROZEN_SPELLS || []).filter(f => payload.date >= f.start && payload.date <= f.end);
-    if (_frzList.length) {
-      const yrs = _frzList.map(f => `${f.yearSem} (${f.label})`).join(', ');
-      showModal('Frozen Spell Detected', `Cannot apply college-wide Bulk OD on ${formatDateDMY(payload.date)} because these Year-Sem(s) are frozen: ${yrs}.\n\nSelect a non-frozen subject or unfreeze in Register.`);
-      return;
-    }
-  }
-  setLoading(true);
-  google.script.run.withSuccessHandler(prev => {
-    setLoading(false);
-    if (!prev || !prev.count) {
-      showModal('No Matching Records', 'No saved attendance entries matched the selected date, period(s), subject scope, and roll numbers.');
-      return;
-    }
-    const scopeTxt = prev.scope === 'ALL' ? 'All Subjects (College-Wide)' : prev.scope;
-    const summaryLines = (prev.sessions || []).map(s =>
-      `• ${s.label} Sec ${s.section}${s.batch !== 'ALL' ? ' (' + s.batch + ')' : ''} • ${s.period} — ${s.count} record(s)`
-    ).join('\n');
-    confirmModal(
-      'Confirm Bulk OD',
-      `This will mark ${prev.count} record(s) as OD on ${formatDateDMY(prev.date)} (${prev.period})\nScope: ${scopeTxt}\n\n${summaryLines}`,
-      () => {
-        setLoading(true);
-        google.script.run.withSuccessHandler(res => {
-          setLoading(false);
-          showToast(`Bulk OD applied (${res.updated} rows)`, 'success');
-        }).withFailureHandler(onServerError).facultyCall(getSessionToken(), 'applyBulkOd', [payload]);
-      },
-      'Apply OD',
-      'btn-primary'
-    );
-  }).withFailureHandler(onServerError).facultyCall(getSessionToken(), 'previewBulkOd', [payload]);
-}
-
 function populateSettingsForm() {
   const s = CONFIG.settings;
   document.getElementById('cfg-college').value = s.collegeName;
@@ -4135,32 +3940,23 @@ function populateSettingsForm() {
   if (dlEl && dlUrl) dlEl.href = dlUrl;
 
   populateMasterDropdowns();
-  const pubUrl = safeHttpsUrl(s.publicRegisterUrl);
-  const portalUrl = safeHttpsUrl(CONFIG && CONFIG.publicPortalUrl);
   const infoLines = [];
-  if (portalUrl) {
-    infoLines.push(`Student HTML Portal: <a href="${escAttr(portalUrl)}" target="_blank" rel="noopener" style="color:var(--accent-text); font-weight:700;">Open Filterable Page</a>`);
-  }
-  infoLines.push(pubUrl
-    ? `Public Sheet: <a href="${escAttr(pubUrl)}" target="_blank" rel="noopener" style="color:var(--accent-text); font-weight:700;">Open View-Only Register</a>`
-    : 'Public Sheet: Not created yet — tap <strong>Sync &amp; Backup Now</strong>.');
   infoLines.push(`Last Drive Backup: <strong>${escHtml(s.lastBackupDate || 'Never')}</strong>`);
   infoLines.push(`Offsite Email: <strong>${escHtml(s.backupEmailMasked || 'Not set')}</strong>${s.lastEmailBackupDate ? ' • Last sent: ' + escHtml(s.lastEmailBackupDate) : ''}`);
-  document.getElementById('pub-reg-info').innerHTML = infoLines.join('<br>');
-  const pfEl = document.getElementById('cfg-photo-folder');
-  if (pfEl) pfEl.value = s.studentPhotosFolderId || '';
-  const pInfoEl = document.getElementById('photo-sync-info');
-  if (pInfoEl) {
-    const cnt = Number(s.studentPhotoCount) || 0;
-    pInfoEl.innerHTML = `Indexed Photos: <strong>${cnt}</strong>${s.lastPhotoSyncDate ? ' • Last synced: <strong>' + escHtml(s.lastPhotoSyncDate) + '</strong>' : ' • Tap <strong>Sync Photo Index</strong> to index your Drive folder.'}`;
+  if (s.lastEmailBackupError) {
+    infoLines.push(`<span style="color:var(--red); font-weight:700;">Last Email Error: ${escHtml(s.lastEmailBackupError)}</span>`);
   }
+  document.getElementById('pub-reg-info').innerHTML = infoLines.join('<br>');
+
   const ghOwnerEl = document.getElementById('cfg-gh-owner');
   const ghRepoEl = document.getElementById('cfg-gh-repo');
   const ghBranchEl = document.getElementById('cfg-gh-branch');
   const ghTokEl = document.getElementById('cfg-gh-token');
+  const ghPassEl = document.getElementById('cfg-gh-passcodes');
   if (ghOwnerEl) ghOwnerEl.value = s.githubOwner || '';
   if (ghRepoEl) ghRepoEl.value = s.githubRepo || '';
   if (ghBranchEl) ghBranchEl.value = s.githubBranch || 'main';
+  if (ghPassEl) ghPassEl.value = s.sectionPasscodes || '';
   if (ghTokEl) {
     ghTokEl.value = '';
     ghTokEl.placeholder = s.hasGithubToken ? `Saved (${s.githubTokenMasked})` : 'github_pat_...';
@@ -4173,6 +3969,9 @@ function populateSettingsForm() {
       ? `Student Link: <a href="${escAttr(ghUrl)}" target="_blank" rel="noopener" style="color:var(--accent-text); font-weight:700;">${escHtml(ghUrl)}</a>`
       : 'Student Link: Enter GitHub Username &amp; Repo below.');
     ghLines.push(`Last GitHub Push: <strong>${escHtml(s.lastGithubPushDate || 'Never')}</strong> • Token: <strong>${s.hasGithubToken ? 'Saved' : 'Not set'}</strong>`);
+    if (s.lastGithubPushError) {
+      ghLines.push(`<span style="color:var(--red); font-weight:700;">Last Push Error: ${escHtml(s.lastGithubPushError)}</span>`);
+    }
     ghInfoEl.innerHTML = ghLines.join('<br>');
   }
 }
@@ -4214,8 +4013,9 @@ function saveGithubSettingsUI() {
   const repo = String(document.getElementById('cfg-gh-repo').value || '').trim();
   const branch = String(document.getElementById('cfg-gh-branch').value || '').trim() || 'main';
   const token = String(document.getElementById('cfg-gh-token').value || '').trim();
+  const passcodes = String((document.getElementById('cfg-gh-passcodes') && document.getElementById('cfg-gh-passcodes').value) || '').trim();
   if (!owner || !repo) { showModal('Missing Details', 'Enter both GitHub Username and Repository Name.'); return; }
-  const payload = { githubOwner: owner, githubRepo: repo, githubBranch: branch };
+  const payload = { githubOwner: owner, githubRepo: repo, githubBranch: branch, sectionPasscodes: passcodes };
   if (token) payload.githubToken = token;
   setLoading(true);
   google.script.run.withSuccessHandler(res => {
@@ -4241,13 +4041,14 @@ function runPublicSyncNow() {
   setLoading(true);
   google.script.run.withSuccessHandler(res => {
     setLoading(false);
-    CONFIG.settings.publicRegisterUrl = res.publicRegisterUrl;
-    CONFIG.settings.lastBackupDate = res.lastBackupDate;
-    if (res.lastEmailBackupDate) CONFIG.settings.lastEmailBackupDate = res.lastEmailBackupDate;
-    if (res.lastGithubPushDate) CONFIG.settings.lastGithubPushDate = res.lastGithubPushDate;
+    if (res && res.settings) CONFIG.settings = res.settings;
+    else if (res) CONFIG.settings.lastBackupDate = res.lastBackupDate;
     populateSettingsForm();
     const extras = [res.emailSent ? 'emailed' : '', res.githubPushed ? 'GitHub updated' : ''].filter(Boolean);
-    showToast(`Synced ${res.tabCount} tab(s) & backed up${extras.length ? ' + ' + extras.join(' + ') : ''}!`, 'success');
+    const hasErr = Boolean(res.lastEmailBackupError || res.lastGithubPushError);
+    showToast(hasErr
+      ? `Drive backup OK (check Settings for email/GitHub error)`
+      : `Backed up ${res.tabCount} register(s)${extras.length ? ' + ' + extras.join(' + ') : ''}!`, hasErr ? 'error' : 'success');
   }).withFailureHandler(onServerError).facultyCall(getSessionToken(), 'syncPublicRegisterAndBackup', []);
 }
 
@@ -4269,24 +4070,35 @@ function enableDailyTrigger() {
     .withFailureHandler(onServerError).facultyCall(getSessionToken(), 'installDailyBackupTrigger', []);
 }
 
-function runSyncStudentPhotos() {
-  const folderId = String((document.getElementById('cfg-photo-folder') && document.getElementById('cfg-photo-folder').value) || '').trim();
-  const btn = document.getElementById('btn-sync-photos');
-  if (btn) { btn.disabled = true; btn.textContent = 'Indexing Drive Photos…'; }
+function refreshServerCacheUI() {
+  if (!navigator.onLine) { showToast('Connect to internet to refresh sheet data', 'error'); return; }
+  const btn = document.getElementById('btn-refresh-cache');
+  if (btn) { btn.disabled = true; btn.textContent = 'Refreshing…'; }
   google.script.run
-    .withSuccessHandler(res => {
-      if (btn) { btn.disabled = false; btn.textContent = 'Sync Photo Index'; }
-      if (res && res.settings) CONFIG.settings = res.settings;
-      DIR_PHOTO_CACHE = {};
-      photoDbClear();
+    .withSuccessHandler(cfg => {
+      if (btn) { btn.disabled = false; btn.textContent = '↻ Refresh Data'; }
+      CONFIG = cfg;
+      const localToday = getClientTodayISO();
+      if (localToday > (CONFIG.today || '')) CONFIG.today = localToday;
+      PERIODS = cfg.periods;
+      if (Array.isArray(cfg.frozenSpells)) {
+        FROZEN_SPELLS = cfg.frozenSpells;
+        saveLocalFrozenSpells();
+        renderFrozenSpellsList();
+      }
+      saveRosterCache(cfg);
+      initSelectors();
+      renderSubjectsManager();
       populateSettingsForm();
-      showToast(`Indexed ${res.count} student photo(s)!`, 'success');
+      renderAllTimetableViews(cfg.timetable || { rows: [] });
+      renderPeriods();
+      showToast(`Refreshed! ${cfg.totalStudents} students & ${cfg.classes.length} subjects loaded`, 'success');
     })
     .withFailureHandler(err => {
-      if (btn) { btn.disabled = false; btn.textContent = 'Sync Photo Index'; }
+      if (btn) { btn.disabled = false; btn.textContent = '↻ Refresh Data'; }
       onServerError(err);
     })
-    .facultyCall(getSessionToken(), 'syncStudentPhotos', [folderId]);
+    .facultyCall(getSessionToken(), 'clearServerCache', []);
 }
 
 function runArchiveUI() {
@@ -4301,7 +4113,7 @@ function runArchiveUI() {
 /* ==================== NAVIGATION ==================== */
 
 function hideAllScreens() {
-  ['screen-take', 'screen-rollcall', 'screen-confirm', 'screen-daily', 'screen-register', 'screen-reports', 'screen-directory', 'screen-students', 'screen-settings', 'screen-mentor']
+  ['screen-take', 'screen-rollcall', 'screen-confirm', 'screen-daily', 'screen-register', 'screen-reports', 'screen-students', 'screen-settings', 'screen-mentor']
     .forEach(id => document.getElementById(id).classList.add('hidden'));
 }
 function backToRollCall(fromPop) {
@@ -4316,6 +4128,9 @@ function backToRollCall(fromPop) {
 function backToSetup(fromPop) {
   flushDraftNow();
   switchTab('take', fromPop);
+  if (getClientTodayISO() !== LAST_KNOWN_TODAY) {
+    rollDateForwardIfNeeded_(LAST_KNOWN_TODAY);
+  }
   checkDraft();
 }
 
@@ -4328,7 +4143,7 @@ function switchTab(tab, fromPop) {
     const el = document.getElementById('tab-' + t);
     if (el) el.classList.toggle('active', t === tab);
   });
-  const isAdmin = (tab === 'directory' || tab === 'students' || tab === 'settings');
+  const isAdmin = (tab === 'students' || tab === 'settings');
   if (isAdmin) LAST_ADMIN_TAB = tab;
   const menBtn = document.getElementById('btn-mentor-icon');
   if (menBtn) menBtn.classList.toggle('active', tab === 'mentor');
@@ -4339,10 +4154,8 @@ function switchTab(tab, fromPop) {
   const adminNav = document.getElementById('admin-subnav');
   if (adminNav) {
     adminNav.classList.toggle('hidden', !isAdmin);
-    const asDir = document.getElementById('asub-directory');
     const asSt = document.getElementById('asub-students');
     const asCf = document.getElementById('asub-settings');
-    if (asDir) asDir.classList.toggle('active', tab === 'directory');
     if (asSt) asSt.classList.toggle('active', tab === 'students');
     if (asCf) asCf.classList.toggle('active', tab === 'settings');
   }
@@ -4350,7 +4163,6 @@ function switchTab(tab, fromPop) {
   hideAllScreens();
   document.getElementById('screen-' + tab).classList.remove('hidden');
   CURRENT_SCREEN = tab;
-  if (tab === 'directory') loadDirectory(false);
   if (tab === 'mentor') loadMenteesUI(false);
   if (tab === 'settings') sfRenderPeriodsEditor();
   if (tab === 'register') { renderFrozenSpellsList(); const rc = getSelectedClass('reg-class'); const fys = document.getElementById('sf-frz-ys'); if (rc && fys && rc.yearSem) fys.value = rc.yearSem; }
